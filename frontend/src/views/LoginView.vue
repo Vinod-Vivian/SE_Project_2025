@@ -1,0 +1,98 @@
+<script>
+export default {
+  name: 'LoginView',
+  data() {
+    return {
+      userIdentifier: '',
+      password: ''
+    };
+  },
+  methods: {
+    login() {
+      // Dummy login validation (add real auth as needed)
+      if (this.userIdentifier && this.password) {
+        // Redirect to Main dashboard
+        this.$router.push({ name: 'dashboard' });
+      } else {
+        alert('Please enter both email/employee code and password');
+      }
+    }
+  }
+};
+</script>
+
+<template>
+  <div class="login-container">
+    <header class="login-header">
+      <h1>Insightify</h1>
+      <p class="tagline">AI powered feedback analysis system</p>
+    </header>
+    <div class="login-form">
+      <input
+        v-model="userIdentifier"
+        placeholder="Email ID or Employee Code"
+        type="text"
+        autocomplete="username"
+        />
+      <input
+        v-model="password"
+        placeholder="Password"
+        type="password"
+        autocomplete="current-password"
+        />
+      <button @click="login">Login</button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  justify-content: center;
+  background: #f9f9f9;
+}
+.login-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.login-header h1 {
+  font-size: 3rem;
+  margin: 0;
+  color: #007bff;
+}
+.tagline {
+  font-size: 1.1rem;
+  color: #555;
+  margin-top: 6px;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  gap: 15px;
+}
+.login-form input {
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+.login-form button {
+  background-color: #007bff;
+  border: none;
+  padding: 12px 0;
+  color: white;
+  font-weight: 600;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.login-form button:hover {
+  background-color: #0056b3;
+}
+</style>
