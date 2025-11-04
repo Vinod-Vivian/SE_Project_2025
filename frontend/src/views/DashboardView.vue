@@ -1,4 +1,6 @@
 <script>
+import PieChart from '@/components/PieChart.vue';
+import LineChart from '@/components/LineChart.vue';
 export default {
   name: 'DashboardView',
   data() {
@@ -6,24 +8,29 @@ export default {
       notifications: 3 // dummy notification count
     };
   },
+  components: {
+    PieChart,
+    LineChart
+  },
   methods: {
     logout() {
       this.$router.push('/');
     },
     viewNotifications() {
-      alert('View notifications clicked (dummy)');
+      alert('Notifications are displayed here');
     },
     navigate(section) {
       this.$router.push({ name: section });
     },
     viewDetails() {
-      alert('View Feedback Details clicked (dummy)');
+      this.$router.push('/feedback');
     },
     exportPDF() {
-      alert('Export PDF report clicked (dummy)');
+      alert('Export of PDF report completed');
     }
   }
 };
+
 </script>
 
 <template>
@@ -57,14 +64,11 @@ export default {
         <!-- Left half -->
         <section class="left-half">
           <div class="pie-chart-container">
-            <!-- Dummy Pie Chart with SVG -->
-            <svg viewBox="0 0 32 32" width="150" height="150">
-              <circle r="16" cx="16" cy="16" fill="#ddd" />
-              <circle r="16" cx="16" cy="16" fill="transparent" stroke="#4CAF50" stroke-width="32" stroke-dasharray="20 12 8" stroke-dashoffset="25" transform="rotate(-90 16 16)" />
-              <text x="16" y="16" text-anchor="middle" dy="6" font-size="6" fill="#333">Sentiment Pie-Chart</text>
-            </svg>
+            <h2>Overall Feedback</h2>
+            <PieChart />
           </div>
           <div class="category-overview">
+            <h2> Category Overview </h2>
             <div>App requests: 540</div>
             <div>Service queries: 410</div>
             <div>Complaints: 250</div>
@@ -76,7 +80,7 @@ export default {
         <!-- Right half -->
         <section class="right-half">
           <div class="emerging-issues">
-            <h3>Emerging Issues</h3>
+            <h2>Emerging Issues</h2>
             <ol>
               <li>Card delivery delays (92 mentions)</li>
               <li>Mini-statement confusion (45 mentions)</li>
@@ -84,17 +88,10 @@ export default {
             </ol>
           </div>
 
-          <!-- Dummy Line Chart with SVG -->
+          <!-- Line Chart with NPS -->
           <div class="line-chart-container">
-            <svg viewBox="0 0 100 50" width="300" height="100" style="background:#f9f9f9;border:1px solid #ccc;">
-              <polyline fill="none" stroke="#2196F3" stroke-width="3" points="0,30 20,10 40,15 60,5 80,25 100,20" />
-              <text x="0" y="45" font-size="5" fill="#666">Jan</text>
-              <text x="20" y="45" font-size="5" fill="#666">Feb</text>
-              <text x="40" y="45" font-size="5" fill="#666">Mar</text>
-              <text x="60" y="45" font-size="5" fill="#666">Apr</text>
-              <text x="80" y="45" font-size="5" fill="#666">May</text>
-              <text x="100" y="45" font-size="5" fill="#666">Jun</text>
-            </svg>
+            <h2>Net Promotor Score</h2>
+            <LineChart />
             <div class="line-chart-label">Net Promotor Score (NPS) variation over time</div>
           </div>
 
@@ -184,6 +181,7 @@ export default {
   color: white;
 }
 .content-area {
+  flex-wrap: nowrap;
   flex: 1;
   display: flex;
   padding: 16px;
@@ -203,12 +201,14 @@ export default {
 }
 .pie-chart-container {
   display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
+  flex-direction: column;
+  justify-content: left;
+  margin-bottom: 0px;
 }
 .category-overview div {
-  margin: 6px 0;
-  font-weight: 600;
+  margin: 20px 100;
+  margin-top: 5px;
+  font-weight: 200;
 }
 .btn-view-details, .btn-export-pdf {
   background-color: #007bff;
@@ -224,12 +224,18 @@ export default {
   background-color: #0056b3;
 }
 .right-half .emerging-issues {
-  margin-bottom: 18px;
+  margin-bottom: 10px;
+  font-weight: 200;
 }
 .line-chart-label {
   margin-top: 6px;
   font-size: 0.8rem;
   color: #555;
   text-align: center;
+}
+
+.pie-chart-container h2 {
+  white-space: nowrap;
+  margin-bottom: 20px;
 }
 </style>

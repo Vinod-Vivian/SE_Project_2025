@@ -1,0 +1,688 @@
+[
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-05-16",
+    "Feedback": "I’ve been using this app for almost a year and honestly, it’s super convenient. Transferring money, checking balances, and paying bills — everything works smoothly. I love how quick it is compared to my old banking app.",
+    "ID": 1
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-05-24",
+    "Feedback": "The new update really improved performance. The dashboard loads faster and the fingerprint login never fails. It actually feels like the bank listened to customer feedback this time.",
+    "ID": 2
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-20",
+    "Feedback": "I’m amazed at how simple it was to open a fixed deposit right from the app. No paperwork, no branch visits, just a few taps. It’s made managing my savings so easy.",
+    "ID": 3
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-07",
+    "Feedback": "The app design is really clean now. I like that the important features like UPI payments and transaction history are right on the home screen. Everything feels intuitive and modern.",
+    "ID": 4
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-08",
+    "Feedback": "Customer support through the in-app chat was super helpful. I had a small issue with a failed payment, and they resolved it within minutes. Didn’t even need to call anyone!",
+    "ID": 5
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-15",
+    "Feedback": "I’ve tried a few banking apps, but this one feels the most reliable. Payments go through instantly, and I haven’t seen a single crash in months. Definitely my go-to app for all transactions.",
+    "ID": 6
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-14",
+    "Feedback": "The biometric login is a lifesaver. I used to hate typing my password every time, but now I can log in instantly. Plus, it feels really secure.",
+    "ID": 7
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-29",
+    "Feedback": "I love the new 'Spending Insights' feature. It actually helps me track where my money goes each month. Small touches like these make a huge difference.",
+    "ID": 8
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-10",
+    "Feedback": "It’s nice that the app remembers my frequent transfers and suggests them automatically. Saves me so much time! You can tell the developers put thought into user experience.",
+    "ID": 9
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-28",
+    "Feedback": "The app interface is bright and user-friendly. Even my mom finds it easy to navigate and pay bills on her own. That’s saying something!",
+    "ID": 10
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-15",
+    "Feedback": "I used this app to apply for a credit card, and the whole process took less than ten minutes. No paperwork, no calls — just smooth and simple.",
+    "ID": 11
+  },
+  {
+    "Category": "Service Queries",
+    "Sentiment": "Positive",
+    "Date": "2025-10-29",
+    "Feedback": "I’m really impressed with how fast notifications arrive. Whenever I make a transaction, the alert pops up immediately. It makes tracking expenses effortless.",
+    "ID": 12
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-07-21",
+    "Feedback": "Love that I can check my credit score directly in the app now. It’s such a useful addition — I wish all banking apps did this.",
+    "ID": 13
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-31",
+    "Feedback": "The dark mode looks fantastic! It’s easier on my eyes and makes the app look even more premium. Nice work on that update.",
+    "ID": 14
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Negative",
+    "Date": "2025-06-30",
+    "Feedback": "I once had a transaction stuck, and the app automatically refunded it within an hour. Didn’t even need to contact support. Super efficient.",
+    "ID": 15
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-22",
+    "Feedback": "Everything from UPI to investments works perfectly. I can literally handle all my banking without stepping into a branch. Feels like the future of banking.",
+    "ID": 16
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-08-07",
+    "Feedback": "The app runs really smoothly on my mid-range phone, which is rare. Even heavy apps lag sometimes, but this one doesn’t. Great optimization.",
+    "ID": 17
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-08-15",
+    "Feedback": "I’ve noticed the app getting better with each update. The developers clearly care about user feedback, and it shows in how much faster and cleaner it feels.",
+    "ID": 18
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-07-14",
+    "Feedback": "I love how I can easily block or unblock my debit card from the app. I once misplaced my card and did it in seconds — such peace of mind!",
+    "ID": 19
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-07",
+    "Feedback": "The cashback and reward offers are genuine, not gimmicky like some other apps. I actually got ₹200 back on a bill payment. It’s small things like that which make me stick around.",
+    "ID": 20
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-21",
+    "Feedback": "The customer service callback option is such a time-saver. I requested a call and got help in less than five minutes — impressive!",
+    "ID": 21
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-29",
+    "Feedback": "Finally, a banking app that doesn’t lag when switching between tabs. I can check my account, make payments, and see statements all in one go.",
+    "ID": 22
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-31",
+    "Feedback": "It’s great that they added investment tracking directly in the app. Now I can see my portfolio and bank balance together — super convenient.",
+    "ID": 23
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-12",
+    "Feedback": "The app even lets me schedule payments for future dates. I don’t have to worry about missing bills anymore.",
+    "ID": 24
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Positive",
+    "Date": "2025-05-19",
+    "Feedback": "The QR scanner works every time without fail. Fast, accurate, and easy to use — just how it should be.",
+    "ID": 25
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-09-22",
+    "Feedback": "Got a personal loan approved straight through the app in minutes. Didn’t expect it to be this fast!",
+    "ID": 26
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-22",
+    "Feedback": "App performance has been rock solid lately. Even during peak hours, transfers go through instantly.",
+    "ID": 27
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-25",
+    "Feedback": "It’s small details like auto-filled forms and clear payment confirmation messages that make this app so polished.",
+    "ID": 28
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-20",
+    "Feedback": "I like how the app shows my recent transactions clearly with merchant names. Makes tracking spending easier.",
+    "ID": 29
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-07-26",
+    "Feedback": "My favorite thing is how light the app is. Doesn’t take up too much space or battery — love it.",
+    "ID": 30
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-07-25",
+    "Feedback": "They fixed almost all bugs I used to face a few months back. Now everything feels smooth and reliable.",
+    "ID": 31
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-25",
+    "Feedback": "I recommended this app to my colleagues, and now they all use it too. Definitely worth it!",
+    "ID": 32
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Negative",
+    "Date": "2025-07-16",
+    "Feedback": "The UI is clean and minimalistic — no clutter, no confusion. Just what a banking app should be.",
+    "ID": 33
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-28",
+    "Feedback": "Even when my internet connection is weak, transactions still go through. That’s impressive.",
+    "ID": 34
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-25",
+    "Feedback": "Got instant cashback for paying my electricity bill. It’s small, but makes me feel appreciated as a user.",
+    "ID": 35
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-15",
+    "Feedback": "I really like the spending summary chart. Helps me stay on budget each month.",
+    "ID": 36
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-28",
+    "Feedback": "Adding beneficiaries used to be a pain, but this app made it effortless. Love the simplicity.",
+    "ID": 37
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Negative",
+    "Date": "2025-06-21",
+    "Feedback": "Even on my older phone, the app runs without any issues. Kudos to the developers for optimizing it well.",
+    "ID": 38
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-22",
+    "Feedback": "The security alerts are detailed and reassuring. It really builds trust in the app.",
+    "ID": 39
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-12",
+    "Feedback": "Every new version seems to bring meaningful changes. Not just cosmetic updates, but real improvements.",
+    "ID": 40
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-04",
+    "Feedback": "It’s refreshing to use a banking app that doesn’t bombard me with useless notifications.",
+    "ID": 41
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-15",
+    "Feedback": "Customer service via chat actually feels human, not like a bot — that’s rare these days.",
+    "ID": 42
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-16",
+    "Feedback": "The app’s layout feels familiar and logical, even for new users. My dad figured it out in one go!",
+    "ID": 43
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Positive",
+    "Date": "2025-08-17",
+    "Feedback": "I can now open recurring deposits without visiting a branch — it’s so convenient.",
+    "ID": 44
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-31",
+    "Feedback": "Really happy that the app automatically categorizes expenses. Makes financial tracking easier.",
+    "ID": 45
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Positive",
+    "Date": "2025-08-14",
+    "Feedback": "Love how fast the UPI transactions are — no lag, no delay, no errors.",
+    "ID": 46
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-10-21",
+    "Feedback": "The loan calculator feature helped me plan better before applying — super helpful!",
+    "ID": 47
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-09-17",
+    "Feedback": "I’ve never had a failed transaction here, even during busy times. That reliability is everything.",
+    "ID": 48
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-20",
+    "Feedback": "This app is proof that banking can actually be stress-free and modern. Negative Reviews (51–100)",
+    "ID": 49
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-27",
+    "Feedback": "The app crashes way too often lately. It used to be good, but now I can barely complete a transaction without restarting it.",
+    "ID": 50
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-14",
+    "Feedback": "I keep getting logged out for no reason. Having to enter OTP every single time is such a hassle.",
+    "ID": 51
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Positive",
+    "Date": "2025-05-09",
+    "Feedback": "UPI payments fail randomly and there’s no proper error message. It just says 'Something went wrong.' That’s not helpful at all.",
+    "ID": 52
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Negative",
+    "Date": "2025-10-17",
+    "Feedback": "Customer service takes forever to respond in the chat. By the time someone replies, the issue is already outdated.",
+    "ID": 53
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-24",
+    "Feedback": "After the latest update, my fingerprint login stopped working. Now I have to type my password each time — annoying!",
+    "ID": 54
+  },
+  {
+    "Category": "Service Queries",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-04",
+    "Feedback": "The interface looks nice but is super confusing. I can’t even find where my card details are anymore.",
+    "ID": 55
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-13",
+    "Feedback": "Every time I try to download a statement, the app freezes. It’s been like this for weeks now.",
+    "ID": 56
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-06-16",
+    "Feedback": "UPI limits are not updated properly, and the app keeps showing wrong available balance.",
+    "ID": 57
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-28",
+    "Feedback": "Too many ads for loans and offers. It’s supposed to be a banking app, not a shopping app.",
+    "ID": 58
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-22",
+    "Feedback": "Transactions take ages to reflect in the history tab. Makes me anxious whether they went through or not.",
+    "ID": 59
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Positive",
+    "Date": "2025-09-29",
+    "Feedback": "The app feels heavy and drains my battery fast. I wish it was more optimized.",
+    "ID": 60
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-29",
+    "Feedback": "Dark mode is half-baked — some texts are invisible against the background.",
+    "ID": 61
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Negative",
+    "Date": "2025-05-18",
+    "Feedback": "Sometimes I don’t get OTPs at all. Can’t make urgent payments when I need them the most.",
+    "ID": 62
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-02",
+    "Feedback": "The app randomly crashes when switching between accounts. Very frustrating experience.",
+    "ID": 63
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-05",
+    "Feedback": "They keep forcing updates that take up storage space. I wish we could skip minor updates.",
+    "ID": 64
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-11",
+    "Feedback": "The rewards section never loads properly. It just spins endlessly on my screen.",
+    "ID": 65
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-09",
+    "Feedback": "Customer support doesn’t actually read the messages. They just send generic replies every time.",
+    "ID": 66
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-29",
+    "Feedback": "My app shows the wrong available balance sometimes. Had a small panic attack because of that.",
+    "ID": 67
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-04",
+    "Feedback": "Too many steps to make a simple transfer. Why not make the process smoother?",
+    "ID": 68
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-06-02",
+    "Feedback": "The fingerprint login works one day and fails the next. Feels inconsistent.",
+    "ID": 69
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-14",
+    "Feedback": "App takes forever to open. By the time it loads, I could have finished my work elsewhere.",
+    "ID": 70
+  },
+  {
+    "Category": "Service Queries",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-11",
+    "Feedback": "Keeps showing ‘Server Busy’ during evenings. That’s when most people use it — please fix it.",
+    "ID": 71
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-30",
+    "Feedback": "I lost a payment once due to a glitch and still haven’t received a refund. Super disappointed.",
+    "ID": 72
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-05",
+    "Feedback": "I can’t link my other account anymore after the last update. No idea what went wrong.",
+    "ID": 73
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-28",
+    "Feedback": "Notifications come hours late. Sometimes I get alerts for transactions from yesterday.",
+    "ID": 74
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-13",
+    "Feedback": "It logs me out every time I switch to another app. That’s such a basic thing to fix.",
+    "ID": 75
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-27",
+    "Feedback": "UI looks nice but performance-wise, it’s very poor. Freezes randomly for no reason.",
+    "ID": 76
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Negative",
+    "Date": "2025-10-03",
+    "Feedback": "The app used to be smooth but has become buggy recently. Hope they roll back to the older version.",
+    "ID": 77
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-10-31",
+    "Feedback": "Every time I report a bug, they just tell me to reinstall. That’s not a solution!",
+    "ID": 78
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-18",
+    "Feedback": "I couldn’t complete an EMI payment because the app stopped responding mid-way.",
+    "ID": 79
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-16",
+    "Feedback": "Customer service number is always busy. Why even provide it if no one answers?",
+    "ID": 80
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-02",
+    "Feedback": "The app forces me to reset my PIN too often. It’s unnecessary and frustrating.",
+    "ID": 81
+  },
+  {
+    "Category": "Service Queries",
+    "Sentiment": "Neutral",
+    "Date": "2025-10-22",
+    "Feedback": "Credit card section loads endlessly and shows blank pages half the time.",
+    "ID": 82
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-15",
+    "Feedback": "My loan application disappeared from the app. No tracking, no updates — nothing.",
+    "ID": 83
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-07-03",
+    "Feedback": "Bills get paid twice sometimes. Lost money once because of duplicate processing.",
+    "ID": 84
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Positive",
+    "Date": "2025-10-22",
+    "Feedback": "It’s full of random notifications and pop-ups. Feels more spammy than helpful.",
+    "ID": 85
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-11",
+    "Feedback": "Can’t even scroll smoothly on the dashboard without stuttering.",
+    "ID": 86
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-05",
+    "Feedback": "I hate that I can’t use the app without the latest version. It blocks everything until I update.",
+    "ID": 87
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-25",
+    "Feedback": "App randomly switches to English even though I set it to Hindi. Language settings don’t stick.",
+    "ID": 88
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-05-27",
+    "Feedback": "The biometric login fails most of the time now. I’ve had to use OTPs every time.",
+    "ID": 89
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-25",
+    "Feedback": "Sometimes my transaction disappears and reappears hours later. Not confidence-inspiring.",
+    "ID": 90
+  },
+  {
+    "Category": "Staff Interaction",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-09",
+    "Feedback": "It’s almost impossible to contact human support. Only chatbots that go in circles.",
+    "ID": 91
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Neutral",
+    "Date": "2025-09-18",
+    "Feedback": "The app eats up too much data for basic tasks. Please optimize it.",
+    "ID": 92
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-09-12",
+    "Feedback": "Tried paying my bill twice and it failed both times. Got charged but payment didn’t go through.",
+    "ID": 93
+  },
+  {
+    "Category": "Complaints",
+    "Sentiment": "Negative",
+    "Date": "2025-08-11",
+    "Feedback": "Security warnings pop up randomly even for normal logins — feels buggy.",
+    "ID": 94
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Positive",
+    "Date": "2025-10-05",
+    "Feedback": "I miss the older version — at least it was faster and more predictable.",
+    "ID": 95
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-05-21",
+    "Feedback": "Notifications about offers are too frequent and annoying. Just let me bank in peace.",
+    "ID": 96
+  },
+  {
+    "Category": "Others",
+    "Sentiment": "Neutral",
+    "Date": "2025-08-02",
+    "Feedback": "Face ID never works properly anymore. I’ve stopped using it altogether.",
+    "ID": 97
+  },
+  {
+    "Category": "App request",
+    "Sentiment": "Negative",
+    "Date": "2025-10-01",
+    "Feedback": "Every new update introduces more bugs than it fixes. Getting tired of it. 100. This app used to be reliable, but now I don’t trust it for big transactions.",
+    "ID": 98
+  }
+]

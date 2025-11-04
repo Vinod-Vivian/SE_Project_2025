@@ -4,18 +4,22 @@ export default {
   data() {
     return {
       userIdentifier: '',
-      password: ''
+      password: '',
+      showITSupport: false // Tracks if IT support info is displayed
     };
   },
   methods: {
     login() {
-      // Dummy login validation (add real auth as needed)
+      // Dummy login validation
       if (this.userIdentifier && this.password) {
         // Redirect to Main dashboard
         this.$router.push({ name: 'dashboard' });
       } else {
         alert('Please enter both email/employee code and password');
       }
+    },
+    toggleITSupport() {
+      this.showITSupport = !this.showITSupport;
     }
   }
 };
@@ -33,14 +37,24 @@ export default {
         placeholder="Email ID or Employee Code"
         type="text"
         autocomplete="username"
-        />
+      />
       <input
         v-model="password"
         placeholder="Password"
         type="password"
         autocomplete="current-password"
-        />
+      />
       <button @click="login">Login</button>
+      <div class="forgot-password-note">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Forgot Password? &nbsp;
+        <a href="#" @click.prevent="toggleITSupport" class="it-support-link">
+          Contact IT Support
+        </a>
+      </div>
+      <div v-if="showITSupport" class="it-support-details">
+        <div>Email: itsupport@insightify.com</div>
+        <div>Phone: +919876543210</div>
+      </div>
     </div>
   </div>
 </template>
@@ -94,5 +108,25 @@ export default {
 }
 .login-form button:hover {
   background-color: #0056b3;
+}
+.forgot-password-note {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: #455;
+}
+.it-support-link {
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.it-support-details {
+  margin-top: 8px;
+  padding: 8px;
+  background: #eef4fa;
+  border: 1px solid #b3d7fa;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #222;
 }
 </style>

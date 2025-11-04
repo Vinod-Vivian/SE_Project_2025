@@ -1,31 +1,3 @@
-<script>
-export default {
-  name: 'FeedbackView',
-  data() {
-    return {
-      notifications: 3 // dummy notification count
-    };
-  },
-  methods: {
-    logout() {
-      this.$router.push('/');
-    },
-    viewNotifications() {
-      alert('View notifications clicked (dummy)');
-    },
-    navigate(section) {
-      this.$router.push({ name: section });
-    },
-    viewDetails() {
-      alert('View Feedback Details clicked (dummy)');
-    },
-    exportPDF() {
-      alert('Export PDF report clicked (dummy)');
-    }
-  }
-};
-</script>
-
 <template>
   <div class="app-container">
     <!-- Top Bar -->
@@ -38,7 +10,7 @@ export default {
         </div>
       </div>
     </header>
-    
+
     <!-- Main content area -->
     <div class="main-content">
       <!-- Left Navbar -->
@@ -52,33 +24,160 @@ export default {
         </ul>
       </nav>
 
-      <!-- Content area split -->
-      <div class="content-area">
-        <!-- Left half -->
-        <section class="left-half">
-          <div class="pie-chart-container">
-            <p> Feedback Page </p>
-          </div>
-          <div class="category-overview">
-            <p> Quad 3</p>
-          </div>
-        </section>
+      <!-- Content area -->
+      <div class="content-area feedback-content-area">
+        <h2>Customer Feedback</h2>
 
-        <!-- Right half -->
-        <section class="right-half">
-          <div class="emerging-issues">
-            <p>Quad 1</p>
-          </div>
+        <!-- Filters -->
+        <div class="filters">
+          <label>
+            Category:
+            <select v-model="selectedCategory">
+              <option value="">All</option>
+              <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+            </select>
+          </label>
 
-          <!-- Dummy Line Chart with SVG -->
-          <div class="line-chart-container">
-            <p> Quad 4 </p>
+          <label>
+            Sentiment:
+            <select v-model="selectedSentiment">
+              <option value="">All</option>
+              <option v-for="sent in sentiments" :key="sent" :value="sent">{{ sent }}</option>
+            </select>
+          </label>
+
+          <label>
+            From:
+            <input type="date" v-model="dateFrom" />
+          </label>
+
+          <label>
+            To:
+            <input type="date" v-model="dateTo" />
+          </label>
+        </div>
+
+        <!-- Feedback table -->
+        <div class="feedback-table-container">
+          <table class="feedback-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Sentiment</th>
+                <th>Date</th>
+                <th>Feedback</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(item, index) in filteredFeedback"
+                :key="index"
+                :class="rowClass(item.Sentiment)"
+              >
+                <td>
+                  <a href="#" class="id-box" @click.prevent="showAISuggestion(item.Feedback, item.ID)">{{ item.ID }}</a>
+                </td>
+                <td>{{ item.Category }}</td>
+                <td>{{ item.Sentiment }}</td>
+                <td>{{ item.Date }}</td>
+                <td class="feedback-text">{{ item.Feedback }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div v-if="filteredFeedback.length === 0" class="no-results">
+            No feedback found for selected filters.
           </div>
-        </section>
+        </div>
+        <h3 class="ai-insight-header">Click on the ID to generate AI insights</h3>
+
+        <div class="ai-suggestion-box">
+          <p v-if="currentSuggestion">{{ currentSuggestion }}</p>
+          <p v-else>No feedback selected to provide insights</p>
+        </div>
       </div>
     </div>
   </div>
 </template>
+
+<script>
+// Import JSON feedback data
+import feedbackJSON from '@/assets/feedbackData.json'
+
+export default {
+  name: "FeedbackView",
+  data() {
+    return {
+      notifications: 3,
+      feedbackData: feedbackJSON,
+      selectedCategory: "",
+      selectedSentiment: "",
+      dateFrom: "",
+      dateTo: "",
+      categories: [
+        "App request",
+        "Service Queries",
+        "Complaints",
+        "Staff Interaction",
+        "Others",
+      ],
+      sentiments: ["Positive", "Negative", "Neutral"],
+      suggestions: {}, // Store AI suggestions keyed by index
+      currentSuggestion: '' // Holds displayed AI suggestion text
+    };
+  },
+  computed: {
+    filteredFeedback() {
+      return this.feedbackData.filter((item) => {
+        const matchCategory = this.selectedCategory
+          ? item.Category === this.selectedCategory
+          : true;
+        const matchSentiment = this.selectedSentiment
+          ? item.Sentiment === this.selectedSentiment
+          : true;
+
+        const date = new Date(item.Date);
+        const from = this.dateFrom ? new Date(this.dateFrom) : null;
+        const to = this.dateTo ? new Date(this.dateTo) : null;
+
+        const matchDateFrom = from ? date >= from : true;
+        const matchDateTo = to ? date <= to : true;
+
+        return matchCategory && matchSentiment && matchDateFrom && matchDateTo;
+      });
+    },
+  },
+  methods: {
+    logout() {
+      this.$router.push("/");
+    },
+    viewNotifications() {
+      alert("Notifications are displayed here");
+    },
+    navigate(section) {
+      this.$router.push({ name: section });
+    },
+    rowClass(sentiment) {
+      if (sentiment === "Positive") return "positive-row";
+      if (sentiment === "Negative") return "negative-row";
+      if (sentiment === "Neutral") return "neutral-row";
+      return "";
+    },
+    showAISuggestion(feedback, id) {
+      let suggestion = '';
+      const lowerFeedback = feedback.toLowerCase();
+      if (lowerFeedback.includes("issue") || lowerFeedback.includes("fail")) {
+        suggestion = `ID ${id}: Please apologize and offer quick resolution.`;
+      } else if (lowerFeedback.includes("love") || lowerFeedback.includes("great")) {
+        suggestion = `ID ${id}: Thank the customer for positive feedback.`;
+      } else {
+        suggestion = `ID ${id}: Acknowledge feedback and offer assistance.`;
+      }
+      this.currentSuggestion = suggestion;
+    },
+  },
+};
+</script>
 
 <style scoped>
 .app-container {
@@ -137,7 +236,7 @@ export default {
   width: 180px;
   background-color: #f5f5f5;
   padding: 16px;
-  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
 }
 .side-nav ul {
   list-style: none;
@@ -164,47 +263,131 @@ export default {
   padding: 16px;
   gap: 20px;
   overflow-y: auto;
+  flex-direction: column;
 }
-.left-half, .right-half {
-  flex: 1;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+.feedback-content-area {
+  max-height: 100%;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.filters label {
+  font-weight: 600;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  font-size: 0.9rem;
 }
-.pie-chart-container {
-  display: flex;
-  justify-content: center;
+.filters select,
+.filters input[type="date"] {
+  padding: 6px;
+  font-size: 1rem;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+.feedback-table-container {
+  max-height: 220px; /* approx 4 rows height */
+  overflow-y: auto;
   margin-bottom: 12px;
 }
-.category-overview div {
-  margin: 6px 0;
-  font-weight: 600;
+.feedback-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
 }
-.btn-view-details, .btn-export-pdf {
+.feedback-table th,
+.feedback-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+.feedback-table th {
   background-color: #007bff;
   color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.feedback-text {
+  max-width: 450px;
+  word-wrap: break-word;
+}
+.positive-row {
+  background-color: #e6f9e8;
+}
+.negative-row {
+  background-color: #f9e6e6;
+}
+.neutral-row {
+  background-color: #f9f9f9;
+}
+button {
+  background-color: #007bff;
   border: none;
-  padding: 10px 14px;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
   cursor: pointer;
   font-weight: 600;
-  border-radius: 4px;
   transition: background-color 0.3s ease;
 }
-.btn-view-details:hover, .btn-export-pdf:hover {
+button:hover {
   background-color: #0056b3;
 }
-.right-half .emerging-issues {
-  margin-bottom: 18px;
+.suggestion {
+  margin-top: 4px;
+  font-style: italic;
+  color: #444;
+  max-width: 300px;
 }
-.line-chart-label {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #555;
+.no-results {
+  margin-top: 20px;
   text-align: center;
+  color: #888;
+  font-style: italic;
+}
+.ai-suggestion-box {
+  border: 1px solid #ccc;
+  background-color: #fafafa;
+  padding: 12px;
+  font-style: italic;
+  color: #444;
+  border-radius: 4px;
+  min-height: 60px;
+}
+a {
+  cursor: pointer;
+  color: #007bff;
+  text-decoration: none;
+}
+.id-box {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid #007bff;
+  border-radius: 4px; /* square with slightly rounded corners */
+  color: #007bff;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  min-width: 20px; /* make it more square */
+  user-select: none;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.id-box:hover {
+  background-color: #007bff;
+  color: white;
+}
+.ai-insight-header {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 12px 0 6px 0; /* margin adjusted for spacing */
+  color: #333;
+  position: static; /* remove sticky */
+  background: transparent;
+  border-bottom: none;
 }
 </style>
