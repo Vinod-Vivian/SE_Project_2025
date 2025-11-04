@@ -3,7 +3,33 @@ export default {
   name: 'AIResponsesView',
   data() {
     return {
-      notifications: 3 // dummy notification count
+      notifications: 3, // dummy notification count
+      responses: [
+        {
+          complaint: {
+            text: "Need option for mini-statement download",
+            category: "App request",
+            sentiment: "Neutral"
+          },
+          ai_response:"You can already download your mini-statement in your app under Account --> Options."
+        },
+        {
+          complaint: {
+            text: "Delay in card delivery",
+            category: "Service Query",
+            sentiment: "Negative"
+          },
+          ai_response: "We apologize for the inconvenience caused. This has been escalated to concerned authorities and we'll fastrack the delivery of your card."
+        },
+        {
+          complaint: {
+            text: "Rude branch staff",
+            category: "Complaint",
+            sentiment: "Negative"
+          },
+          ai_response: "We extremely apologize for the unfortunate experience. This issue has been escalated and investigations are ongoing for corrective action."
+        }
+      ]
     };
   },
   methods: {
@@ -16,11 +42,14 @@ export default {
     navigate(section) {
       this.$router.push({ name: section });
     },
-    viewDetails() {
-      alert('View Feedback Details clicked (dummy)');
+    approve() {
+      alert("Message sent to customer email");
     },
-    exportPDF() {
-      alert('Export PDF report clicked (dummy)');
+    edit(){
+      this.$router.push("/airesponses");
+    },
+    reject() {
+      this.$router.push("/airesponses");
     }
   }
 };
@@ -54,27 +83,29 @@ export default {
 
       <!-- Content area split -->
       <div class="content-area">
-        <!-- Left half -->
-        <section class="left-half">
-          <div class="pie-chart-container">
-            <p> AI Responses </p>
-          </div>
-          <div class="category-overview">
-            <p> Quad 3</p>
-          </div>
-        </section>
+        <div v-for="(response, index) in responses" :key="index" class="complaint-response-card">
 
-        <!-- Right half -->
-        <section class="right-half">
-          <div class="emerging-issues">
-            <p>Quad 1</p>
+          <div class="feedback">
+            <h3 class="feedback-head">Feedback Detail:</h3>
+            <div class="feedback-content">
+              <div class="feedback-content-text"><b>Feedback/complaint: </b>{{ response.complaint.text}}</div>
+              <div class="feedback-content-category"><b>Category: </b>{{ response.complaint.category }}</div>
+              <div class="feedback-content-sentiment"><b>Sentiment: </b>{{ response.complaint.sentiment }}</div>
+            </div>
+          </div>
+          <div class="response">
+            <h3 class="response-head">AI Generated Response:</h3>
+            <div class="response-content">
+              {{ response.ai_response }}
+            </div>
+          </div>
+          <div class="action-btns-array">
+            <button class="action-btn btn-blue" @click="approve">Approve & Send</button>
+            <button class="action-btn btn-yel" @click="edit">Edit</button>
+            <button class="action-btn btn-red" @click="reject">Reject</button>
           </div>
 
-          <!-- Dummy Line Chart with SVG -->
-          <div class="line-chart-container">
-            <p> Quad 4 </p>
-          </div>
-        </section>
+        </div>
       </div>
     </div>
   </div>
@@ -161,26 +192,12 @@ export default {
 .content-area {
   flex: 1;
   display: flex;
+  flex-direction: column;
   padding: 16px;
   gap: 20px;
   overflow-y: auto;
 }
-.left-half, .right-half {
-  flex: 1;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.pie-chart-container {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
-}
+
 .category-overview div {
   margin: 6px 0;
   font-weight: 600;
@@ -201,10 +218,83 @@ export default {
 .right-half .emerging-issues {
   margin-bottom: 18px;
 }
-.line-chart-label {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #555;
-  text-align: center;
+
+.complaint-response-card{
+  border: 3px solid black;
+  border-radius: 10px;
+  padding:10px;
+}
+
+.feedback {
+  background-color: rgb(237, 226, 12);
+}
+
+.response {
+  background-color: lightblue;
+}
+
+.feedback-head, .response-head {
+  margin: 5px 0;
+}
+
+.feedback-content-text, .feedback-content-category, .feedback-content-sentiment {
+  margin: 5px 0;
+}
+
+.action-btns-array{
+  display: flex;
+  justify-content: center;
+}
+
+.action-btn {
+  margin: 0 2px;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-blue {
+  background-color: #007bff9e;
+  border: 2px solid #007bff;
+}
+
+.btn-blue:hover {
+  background-color: #0056b3;
+  border: none;
+}
+
+.btn-yel {
+  background-color: #f2f83480;
+  border: 2px solid #f2f834;
+  color: black;
+}
+
+.btn-yel:hover {
+  background-color: #dae02e;
+  border: none;
+}
+
+.btn-red {
+  background-color: #ff08008e;
+  border: 2px solid #ff0800;
+}
+
+.btn-red:hover {
+  background-color: #ce0700;
+  border: none;
+}
+
+.feedback, .response {
+  border: 1px solid black;
+  border-radius: 8px;
+  padding:5px;
+}
+
+.feedback, .response, .action-buttons {
+  margin: 10px;
 }
 </style>
