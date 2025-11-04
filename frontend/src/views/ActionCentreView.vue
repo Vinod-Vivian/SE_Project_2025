@@ -3,7 +3,49 @@ export default {
   name: 'ActionCentreView',
   data() {
     return {
-      notifications: 3 // dummy notification count
+      notifications: 3, // dummy notification count
+      categories: [
+        {
+          title: "Customer Service and Communication",
+          examples: [
+            "Staff behavior issues (some branches).",
+            "Long wait times and repeated information requests.",
+            "Lack of updates on policy and fee changes from the bank."
+          ]
+        },
+        {
+          title: "Loan Issues",
+          examples: [
+            "Unclear or unfair charges to loan terms and conditions.",
+            "Issues with repayment schedules or EMI deductions.",
+            "Lack of communication during loan approval process."
+          ]
+        },
+        {
+          title: "Transactions",
+          examples: [
+            "Unauthorized digital transactions reported by customers.",
+            "Delay in fund transfers or processing errors.",
+            "Failure in UPI or mobile transaction confirmations."
+          ]
+        },
+        {
+          title: "Account Openings/Closures",
+          examples: [
+            "Unnotified service charge deductions or maintenance fees.",
+            "Paperwork delays during account closures.",
+            "Unexpected inactive account penalties."
+          ]
+        },
+        {
+          title: "Digital Tech Issues",
+          examples: [
+            "Confusing IVR and customer support menu flow.",
+            "Lack of self-service options for common issues.",
+            "Poor experience using ATMs and mobile app glitches."
+          ]
+        }
+      ]
     };
   },
   methods: {
@@ -46,29 +88,23 @@ export default {
         </ul>
       </nav>
 
-      <!-- Content area split -->
+      <!-- Action Centre Content -->
       <div class="content-area">
-        <!-- Left half -->
-        <section class="left-half">
-          <div class="pie-chart-container">
-            <p> Action centre </p>
-          </div>
-          <div class="category-overview">
-            <p> Quad 3</p>
-          </div>
-        </section>
+        <div class="action-centre">
+         
 
-        <!-- Right half -->
-        <section class="right-half">
-          <div class="emerging-issues">
-            <p>Quad 1</p>
+          <!-- Category Cards -->
+          <div class="cards-grid">
+            <div v-for="(category, index) in categories" :key="index" class="issue-card">
+              <h3>{{ category.title }}</h3>
+              <ul>
+                <li v-for="(example, i) in category.examples" :key="i">
+                  {{ example }}
+                </li>
+              </ul>
+            </div>
           </div>
-
-          <!-- Dummy Line Chart with SVG -->
-          <div class="line-chart-container">
-            <p> Quad 4 </p>
-          </div>
-        </section>
+        </div>
       </div>
     </div>
   </div>
@@ -122,6 +158,8 @@ export default {
   padding: 2px 5px;
   border-radius: 50%;
 }
+
+/* MAIN LAYOUT */
 .main-content {
   display: flex;
   flex: 1;
@@ -152,53 +190,50 @@ export default {
   background-color: #007bff;
   color: white;
 }
+
+/* ACTION CENTRE */
 .content-area {
   flex: 1;
-  display: flex;
-  padding: 16px;
-  gap: 20px;
+  padding: 24px;
   overflow-y: auto;
 }
-.left-half, .right-half {
-  flex: 1;
-  background: white;
-  border: 1px solid #ddd;
+.action-centre h2 {
+  margin-bottom: 20px;
+  color: #222;
+  text-align: center;
+}
+
+/* GRID */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.issue-card {
+  background-color: #f9fbff;
+  border: 1px solid #cfd9e8;
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.pie-chart-container {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
+.issue-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
-.category-overview div {
-  margin: 6px 0;
-  font-weight: 600;
+.issue-card h3 {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+  color: #004aad;
 }
-.btn-view-details, .btn-export-pdf {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-weight: 600;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
+.issue-card ul {
+  margin: 0;
+  padding-left: 18px;
 }
-.btn-view-details:hover, .btn-export-pdf:hover {
-  background-color: #0056b3;
-}
-.right-half .emerging-issues {
-  margin-bottom: 18px;
-}
-.line-chart-label {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #555;
-  text-align: center;
+.issue-card li {
+  font-size: 0.9rem;
+  color: #333;
+  margin-bottom: 6px;
+  line-height: 1.4;
 }
 </style>
