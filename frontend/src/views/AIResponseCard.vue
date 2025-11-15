@@ -6,7 +6,7 @@
           <div class="feedback-content">
               <div class="feedback-content-text"><b>Feedback/complaint: </b>{{ feedback.Review_Text}}</div>
               <div class="feedback-content-category"><b>Category: </b>{{ feedback.Category }}</div>
-              <div class="feedback-content-sentiment"><b>Sentiment: </b>{{ feedback.Sentiment }}</div>
+              <div class="feedback-content-sentiment"><b>Sentiment: </b>{{ feedback.Sentiment === "+ve" ? "POSITIVE" : "NEGATIVE" }}</div>
           </div>
         </div>
         <span v-if="loading">Generating...</span>
