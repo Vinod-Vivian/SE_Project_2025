@@ -1,36 +1,20 @@
 <script>
+import AIResponseCard from './AIResponseCard.vue';
+
 export default {
   name: 'AIResponsesView',
+  components: {
+    AIResponseCard
+  },
   data() {
     return {
       notifications: 3, // dummy notification count
-      responses: [
-        {
-          complaint: {
-            text: "Need option for mini-statement download",
-            category: "App request",
-            sentiment: "Neutral"
-          },
-          ai_response:"You can already download your mini-statement in your app under Account --> Options."
-        },
-        {
-          complaint: {
-            text: "Delay in card delivery",
-            category: "Service Query",
-            sentiment: "Negative"
-          },
-          ai_response: "We apologize for the inconvenience caused. This has been escalated to concerned authorities and we'll fastrack the delivery of your card."
-        },
-        {
-          complaint: {
-            text: "Rude branch staff",
-            category: "Complaint",
-            sentiment: "Negative"
-          },
-          ai_response: "We extremely apologize for the unfortunate experience. This issue has been escalated and investigations are ongoing for corrective action."
-        }
-      ]
+      feedbacks: [],
+      loading: false
     };
+  },
+  created() {
+    this.fetchFeedbacks();
   },
   methods: {
     logout() {
@@ -42,14 +26,24 @@ export default {
     navigate(section) {
       this.$router.push({ name: section });
     },
-    approve() {
-      alert("Message sent to customer email");
-    },
-    edit(){
-      this.$router.push("/airesponses");
-    },
-    reject() {
-      this.$router.push("/airesponses");
+    async fetchFeedbacks() {
+      this.loading = true;
+      try {
+        const res = await fetch(
+          `http://localhost:5000/api/feedback/list`,
+          {
+            method: "GET"
+          }
+        )
+
+        const data = await res.json();
+        this.feedbacks = data;
+        this.loading = false;
+      }
+      catch(e) {
+        console.log("Error in fetching feedbacks");
+        console.log(e);
+      }
     }
   }
 };
@@ -83,29 +77,8 @@ export default {
 
       <!-- Content area split -->
       <div class="content-area">
-        <div v-for="(response, index) in responses" :key="index" class="complaint-response-card">
-
-          <div class="feedback">
-            <h3 class="feedback-head">Feedback Detail:</h3>
-            <div class="feedback-content">
-              <div class="feedback-content-text"><b>Feedback/complaint: </b>{{ response.complaint.text}}</div>
-              <div class="feedback-content-category"><b>Category: </b>{{ response.complaint.category }}</div>
-              <div class="feedback-content-sentiment"><b>Sentiment: </b>{{ response.complaint.sentiment }}</div>
-            </div>
-          </div>
-          <div class="response">
-            <h3 class="response-head">AI Generated Response:</h3>
-            <div class="response-content">
-              {{ response.ai_response }}
-            </div>
-          </div>
-          <div class="action-btns-array">
-            <button class="action-btn btn-blue" @click="approve">Approve & Send</button>
-            <button class="action-btn btn-yel" @click="edit">Edit</button>
-            <button class="action-btn btn-red" @click="reject">Reject</button>
-          </div>
-
-        </div>
+        <p v-if="loading">Fetching feedbacks...</p>
+        <AIResponseCard v-for="(item, index) in feedbacks" :key="index" :feedback="item" />
       </div>
     </div>
   </div>
@@ -217,84 +190,5 @@ export default {
 }
 .right-half .emerging-issues {
   margin-bottom: 18px;
-}
-
-.complaint-response-card{
-  border: 3px solid black;
-  border-radius: 10px;
-  padding:10px;
-}
-
-.feedback {
-  background-color: rgb(237, 226, 12);
-}
-
-.response {
-  background-color: lightblue;
-}
-
-.feedback-head, .response-head {
-  margin: 5px 0;
-}
-
-.feedback-content-text, .feedback-content-category, .feedback-content-sentiment {
-  margin: 5px 0;
-}
-
-.action-btns-array{
-  display: flex;
-  justify-content: center;
-}
-
-.action-btn {
-  margin: 0 2px;
-  color: white;
-  border: none;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-weight: 600;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
-}
-
-.btn-blue {
-  background-color: #007bff9e;
-  border: 2px solid #007bff;
-}
-
-.btn-blue:hover {
-  background-color: #0056b3;
-  border: none;
-}
-
-.btn-yel {
-  background-color: #f2f83480;
-  border: 2px solid #f2f834;
-  color: black;
-}
-
-.btn-yel:hover {
-  background-color: #dae02e;
-  border: none;
-}
-
-.btn-red {
-  background-color: #ff08008e;
-  border: 2px solid #ff0800;
-}
-
-.btn-red:hover {
-  background-color: #ce0700;
-  border: none;
-}
-
-.feedback, .response {
-  border: 1px solid black;
-  border-radius: 8px;
-  padding:5px;
-}
-
-.feedback, .response, .action-buttons {
-  margin: 10px;
 }
 </style>
