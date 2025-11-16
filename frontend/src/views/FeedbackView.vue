@@ -59,7 +59,7 @@
 
         <!-- Feedback table -->
         <div class="feedback-table-container">
-          <table class="feedback-table">
+          <table class="feedback-table" v-if="!isFeedbackLoading">
             <thead>
               <tr>
                 <th>ID</th>
@@ -76,23 +76,31 @@
                 :class="rowClass(item.Sentiment)"
               >
                 <td>
-                  <a href="#" class="id-box" @click.prevent="showAISuggestion(item.Feedback, item.ID)">{{ item.ID }}</a>
+                  <a
+                    href="#"
+                    class="id-box"
+                    @click.prevent="fetchAISuggestion(item.Feedback, item.ID)"
+                    >{{ item.ID }}</a
+                  >
                 </td>
                 <td>{{ item.Category }}</td>
-                <td>{{ item.Sentiment }}</td>
-                <td>{{ item.Date }}</td>
+                <td>{{ formatSentiment(item.Sentiment) }}</td>
+                <td>{{ formatDate(item.Date) }}</td>
                 <td class="feedback-text">{{ item.Feedback }}</td>
               </tr>
             </tbody>
           </table>
-          <div v-if="filteredFeedback.length === 0" class="no-results">
+          <div v-else class="loading-text">Loading table...</div>
+
+          <div v-if="!isFeedbackLoading && filteredFeedback.length === 0" class="no-results">
             No feedback found for selected filters.
           </div>
         </div>
         <h3 class="ai-insight-header">Click on the ID to generate AI insights</h3>
 
         <div class="ai-suggestion-box">
-          <p v-if="currentSuggestion">{{ currentSuggestion }}</p>
+          <p v-if="isAILoading" class="loading-text">Loading AI insights...</p>
+          <p v-else-if="currentSuggestion">{{ currentSuggestion }}</p>
           <p v-else>No feedback selected to provide insights</p>
         </div>
       </div>
@@ -101,29 +109,21 @@
 </template>
 
 <script>
-// Import JSON feedback data
-import feedbackJSON from '@/assets/feedbackData.json'
-
 export default {
   name: "FeedbackView",
   data() {
     return {
       notifications: 3,
-      feedbackData: feedbackJSON,
+      feedbackData: [],
       selectedCategory: "",
       selectedSentiment: "",
       dateFrom: "",
       dateTo: "",
-      categories: [
-        "App request",
-        "Service Queries",
-        "Complaints",
-        "Staff Interaction",
-        "Others",
-      ],
-      sentiments: ["Positive", "Negative", "Neutral"],
-      suggestions: {}, // Store AI suggestions keyed by index
-      currentSuggestion: '' // Holds displayed AI suggestion text
+      categories: [], // dynamically populated from fetched data
+      sentiments: ["+ve", "-ve", "Neutral"],
+      currentSuggestion: "", // Holds displayed AI suggestion text
+      isFeedbackLoading: false,
+      isAILoading: false,
     };
   },
   computed: {
@@ -148,6 +148,31 @@ export default {
     },
   },
   methods: {
+    async fetchFeedbackData() {
+      this.isFeedbackLoading = true;
+      try {
+        const response = await fetch("http://localhost:5000/api/feedback/list");
+        const data = await response.json();
+        // Map API fields to local structure and auto-generate IDs
+        this.feedbackData = data.map((item, index) => ({
+          ID: index + 1,
+          Category: item.Category,
+          Sentiment: item.Sentiment,
+          Date: item.Timestamp,
+          Feedback: item.Review_Text,
+        }));
+        this.populateCategories();
+      } catch (error) {
+        console.error("Failed to load feedback data:", error);
+      } finally {
+        this.isFeedbackLoading = false;
+      }
+    },
+    populateCategories() {
+      // Extract distinct categories from feedback data for filter dropdown
+      const uniqueCats = new Set(this.feedbackData.map((item) => item.Category));
+      this.categories = Array.from(uniqueCats);
+    },
     logout() {
       this.$router.push("/");
     },
@@ -158,28 +183,51 @@ export default {
       this.$router.push({ name: section });
     },
     rowClass(sentiment) {
-      if (sentiment === "Positive") return "positive-row";
-      if (sentiment === "Negative") return "negative-row";
+      if (sentiment === "+ve") return "positive-row";
+      if (sentiment === "-ve") return "negative-row";
       if (sentiment === "Neutral") return "neutral-row";
       return "";
     },
-    showAISuggestion(feedback, id) {
-      let suggestion = '';
-      const lowerFeedback = feedback.toLowerCase();
-      if (lowerFeedback.includes("issue") || lowerFeedback.includes("fail")) {
-        suggestion = `ID ${id}: Please apologize and offer quick resolution.`;
-      } else if (lowerFeedback.includes("love") || lowerFeedback.includes("great")) {
-        suggestion = `ID ${id}: Thank the customer for positive feedback.`;
-      } else {
-        suggestion = `ID ${id}: Acknowledge feedback and offer assistance.`;
+    async fetchAISuggestion(feedback, id) {
+      this.isAILoading = true;
+      this.currentSuggestion = "";
+      try {
+        const response = await fetch("http://localhost:5000/api/recommender", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ review_text: feedback }),
+        });
+        const data = await response.json();
+        // Display Empathy_Message with the ID prefix
+        this.currentSuggestion = `ID${id} : ${data.Empathy_Message}`;
+      } catch (error) {
+        console.error("Failed to fetch AI suggestion:", error);
+        this.currentSuggestion = `ID${id} : Error fetching AI insights.`;
+      } finally {
+        this.isAILoading = false;
       }
-      this.currentSuggestion = suggestion;
     },
+    formatDate(dateStr) {
+      // Format date as YYYY-MM-DD or customized display
+      return dateStr ? dateStr.split(" ")[0] : "";
+    },
+    formatSentiment(sentiment) {
+      // Map API sentiment codes to user-friendly words if needed
+      if (sentiment === "+ve") return "Positive";
+      if (sentiment === "-ve") return "Negative";
+      return sentiment; // Neutral or others
+    },
+  },
+  mounted() {
+    this.fetchFeedbackData();
   },
 };
 </script>
 
 <style scoped>
+/* Keep existing styles as is */
 .app-container {
   font-family: Arial, sans-serif;
   display: flex;
@@ -357,6 +405,12 @@ button:hover {
   color: #444;
   border-radius: 4px;
   min-height: 60px;
+}
+.loading-text {
+  color: #666;
+  font-style: italic;
+  padding: 10px;
+  text-align: center;
 }
 a {
   cursor: pointer;

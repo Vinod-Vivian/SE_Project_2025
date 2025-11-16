@@ -9,13 +9,37 @@ export default {
     };
   },
   methods: {
-    login() {
-      // Dummy login validation
-      if (this.userIdentifier && this.password) {
-        // Redirect to Main dashboard
-        this.$router.push({ name: 'dashboard' });
-      } else {
+    async login() {
+      if (!this.userIdentifier || !this.password) {
         alert('Please enter both email/employee code and password');
+        return;
+      }
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userIdentifier: this.userIdentifier,
+            password: this.password
+          })
+        });
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message || 'Login failed');
+        }
+        const { token, role } = await response.json();
+
+        if (role !== 'admin') {
+          alert('Access denied: Admins only');
+          return;
+        }
+
+        localStorage.setItem('authToken', token);
+        localStorage.setItem('userRole', role);
+
+        this.$router.push({ name: 'dashboard' });
+      } catch (error) {
+        alert(error.message);
       }
     },
     toggleITSupport() {

@@ -18,4 +18,22 @@ const router = createRouter({
   ],
 })
 
+router.beforeEach((to, from, next) => {
+  const publicPages = ['login'];
+  const authRequired = !publicPages.includes(to.name);
+  const token = localStorage.getItem('authToken');
+  const role = localStorage.getItem('userRole');
+
+  if (authRequired) {
+    if (!token) {
+      return next({ name: 'login' });
+    }
+    if (role !== 'admin') {
+      return next({ name: 'login' });
+    }
+  }
+  return next();
+});
+
+
 export default router

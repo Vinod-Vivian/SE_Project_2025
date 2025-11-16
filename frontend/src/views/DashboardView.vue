@@ -1,19 +1,40 @@
 <script>
 import PieChart from '@/components/PieChart.vue';
-import LineChart from '@/components/LineChart.vue';
+import BarChart from '@/components/BarChart.vue';
+
 export default {
   name: 'DashboardView',
   data() {
     return {
-      notifications: 3 // dummy notification count
+      notifications: 3,
+      pieChartData: null,
+      metricsData: null,
+      emergencyIssues: [],
+      categoryOverview: [],
+      loadingPie: false,
+      loadingBar: false,
+      loadingEmerg: false,
+      errorPie: null,
+      errorBar: null,
+      errorEmerg: null,
+      showModal: false,
+      modalExamples: [],
+      modalCategory: '',
     };
   },
   components: {
     PieChart,
-    LineChart
+    BarChart,
+  },
+  computed: {
+    limitedEmergencyIssues() {
+      return this.emergencyIssues.slice(0, 3);
+    }
   },
   methods: {
     logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
       this.$router.push('/');
     },
     viewNotifications() {
@@ -26,11 +47,145 @@ export default {
       this.$router.push('/feedback');
     },
     exportPDF() {
-      alert('Export of PDF report completed');
+      const mainContent = this.$el.querySelector('.main-content');
+      const clone = mainContent.cloneNode(true);
+
+      // Remove navigation and buttons as before
+      const sideNav = clone.querySelector('.side-nav');
+      if (sideNav) sideNav.remove();
+
+      const viewDetailsBtn = clone.querySelector('.btn-view-details');
+      if (viewDetailsBtn) viewDetailsBtn.remove();
+
+      const exportPdfBtn = clone.querySelector('.btn-export-pdf');
+      if (exportPdfBtn) exportPdfBtn.remove();
+
+      // Replace canvas with images but preserve headers
+      const replaceCanvasWithImage = (originalSelector, cloneSelector) => {
+        const origCanvas = this.$el.querySelector(originalSelector);
+        const cloneContainer = clone.querySelector(cloneSelector);
+        if (origCanvas && cloneContainer) {
+          const img = new Image();
+          img.src = origCanvas.toDataURL('image/png');
+
+          // Find and keep header inside clone container
+          const headers = cloneContainer.querySelectorAll('h2, h3');
+          cloneContainer.innerHTML = ''; // Clear container
+          headers.forEach(header => cloneContainer.appendChild(header));
+          cloneContainer.appendChild(img);
+        }
+      };
+
+      replaceCanvasWithImage('.pie-chart-container canvas', '.pie-chart-container');
+      replaceCanvasWithImage('.bar-chart-container canvas', '.bar-chart-container');
+
+      const htmlContent = `
+        <html>
+          <head>
+            <title>Dashboard Report</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              h2, h3 { color: #007bff; }
+              ul { padding-left: 20px; list-style-type: disc;}
+              .bar-chart-wrapper, .pie-chart-container img {
+                max-width: 100%;
+                height: auto !important;
+              }
+            </style>
+          </head>
+          <body>
+            ${clone.innerHTML}
+          </body>
+        </html>
+      `;
+
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dashboard-report.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    async fetchPieChartData() {
+      this.loadingPie = true;
+      this.errorPie = null;
+      try {
+        const response = await fetch('http://localhost:5000/api/dashboard/pie');
+        if (!response.ok) throw new Error('Failed to fetch pie chart data');
+        const data = await response.json();
+
+        this.pieChartData = {
+          labels: Object.keys(data.Sentiment_Summary),
+          datasets: [{
+            data: Object.values(data.Sentiment_Summary).map(x => x.Count),
+            backgroundColor: ['#F87979', '#86B987']
+          }]
+        };
+      } catch (err) {
+        this.errorPie = err.message;
+      } finally {
+        this.loadingPie = false;
+      }
+    },
+    async fetchMetricsData() {
+      const token = localStorage.getItem('authToken'); 
+      this.loadingBar = true;
+      this.errorBar = null;
+      try {
+        const response = await fetch('http://localhost:5000/api/dashboard/metrics', {
+          method: 'GET',
+          headers:{
+            'Authorization':`Bearer ${token}`,
+            'Content-Type':'application/json'
+          }
+        });
+        if (!response.ok) throw new Error('Failed to fetch metrics data');
+        const data = await response.json();
+        this.metricsData = data.Metrics;
+      } catch (err) {
+        this.errorBar = err.message;
+      } finally {
+        this.loadingBar = false;
+      }
+    },
+    async fetchEmergencyIssues() {
+      this.loadingEmerg = true;
+      this.errorEmerg = null;
+      try {
+        const response = await fetch('http://localhost:5000/api/dashboard/emergencyissues');
+        if (!response.ok) throw new Error('Failed to fetch emergency issues');
+        const data = await response.json();
+        this.emergencyIssues = data;
+
+        this.categoryOverview = data.map(item => ({
+          category: item.Category,
+          count: item.Count,
+        }));
+      } catch (err) {
+        this.errorEmerg = err.message;
+        this.categoryOverview = [];
+      } finally {
+        this.loadingEmerg = false;
+      }
+    },
+    openModal(category, examples) {
+      this.modalCategory = category;
+      this.modalExamples = examples;
+      this.showModal = true;
+    },
+    closeModal() {
+      this.showModal = false;
+      this.modalExamples = [];
+      this.modalCategory = '';
     }
+  },
+  mounted() {
+    this.fetchPieChartData();
+    this.fetchMetricsData();
+    this.fetchEmergencyIssues();
   }
 };
-
 </script>
 
 <template>
@@ -45,7 +200,7 @@ export default {
         </div>
       </div>
     </header>
-    
+
     <!-- Main content area -->
     <div class="main-content">
       <!-- Left Navbar -->
@@ -65,44 +220,71 @@ export default {
         <section class="left-half">
           <div class="pie-chart-container">
             <h2>Overall Feedback</h2>
-            <PieChart />
+            <div v-if="loadingPie">Loading pie chart data...</div>
+            <div v-else-if="errorPie" class="error-message">{{ errorPie }}</div>
+            <PieChart v-else-if="pieChartData" :data="pieChartData" />
           </div>
+
           <div class="category-overview">
-            <h2> Category Overview </h2>
-            <div>App requests: 540</div>
-            <div>Service queries: 410</div>
-            <div>Complaints: 250</div>
-            <div>Staff interaction: 60</div>
+            <h2>Category Overview</h2>
+            <div v-if="loadingEmerg">Loading categories...</div>
+            <div v-else-if="errorEmerg" class="error-message">{{ errorEmerg }}</div>
+            <ul v-else class="scrollable-list">
+              <li v-for="(item, idx) in categoryOverview" :key="idx">
+                {{ item.category }}: {{ item.count }}
+              </li>
+            </ul>
           </div>
+
           <button class="btn-view-details" @click="viewDetails">View Feedback Details</button>
         </section>
 
         <!-- Right half -->
         <section class="right-half">
-          <div class="emerging-issues">
-            <h2>Emerging Issues</h2>
-            <ol>
-              <li>Card delivery delays (92 mentions)</li>
-              <li>Mini-statement confusion (45 mentions)</li>
-              <li>App speed issues (33 mentions)</li>
-            </ol>
+          <div class="emergency-issues">
+            <h2>Emergency Issues</h2>
+            <div v-if="loadingEmerg">Loading emergency issues...</div>
+            <div v-else-if="errorEmerg" class="error-message">{{ errorEmerg }}</div>
+            <ul v-else>
+              <li v-for="(issue, idx) in limitedEmergencyIssues" :key="idx" style="cursor: pointer; user-select:none;" @click="openModal(issue.Category, issue.Examples)">
+                {{ issue.Category }} ({{ issue.Count }})
+              </li>
+            </ul>
           </div>
 
-          <!-- Line Chart with NPS -->
-          <div class="line-chart-container">
-            <h2>Net Promotor Score</h2>
-            <LineChart />
-            <div class="line-chart-label">Net Promotor Score (NPS) variation over time</div>
+          <div class="bar-chart-container">
+            <h2>Customer Metrics</h2>
+            <div v-if="loadingBar">Loading metrics data...</div>
+            <div v-else-if="errorBar" class="error-message">{{ errorBar }}</div>
+            <BarChart v-else-if="metricsData" :data="metricsData" />
           </div>
 
           <button class="btn-export-pdf" @click="exportPDF">Export PDF report</button>
         </section>
       </div>
     </div>
+
+    <!-- Modal for examples -->
+    <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
+      <div class="modal-content">
+        <h3>{{ modalCategory }}</h3>
+        <ul>
+          <li v-for="(ex, i) in modalExamples" :key="i">{{ ex }}</li>
+        </ul>
+        <button @click="closeModal" class="close-btn">Close</button>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.scrollable-list {
+  max-height: 100px;
+  overflow-y: auto;
+  padding-left: 20px;
+  list-style-type: disc;
+  margin: 0;
+}
 .app-container {
   font-family: Arial, sans-serif;
   display: flex;
@@ -202,13 +384,23 @@ export default {
 .pie-chart-container {
   display: flex;
   flex-direction: column;
-  justify-content: left;
+  align-items: flex-start;
   margin-bottom: 0px;
 }
-.category-overview div {
-  margin: 20px 100;
-  margin-top: 5px;
-  font-weight: 200;
+.pie-chart-container > .chart-container {
+  align-self: center;
+  width: 350px;
+  height: 250px;
+}
+.category-overview {
+  margin-top: 0px;
+}
+.category-overview ul {
+  padding-left: 20px;
+  list-style-type: disc;
+}
+.category-overview li {
+  margin-bottom: 8px;
 }
 .btn-view-details, .btn-export-pdf {
   background-color: #007bff;
@@ -223,19 +415,53 @@ export default {
 .btn-view-details:hover, .btn-export-pdf:hover {
   background-color: #0056b3;
 }
-.right-half .emerging-issues {
-  margin-bottom: 10px;
-  font-weight: 200;
+.emergency-issues ul {
+  padding-left: 20px;
 }
-.line-chart-label {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #555;
-  text-align: center;
+.emergency-issues li {
+  margin-bottom: 8px;
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+  user-select: none;
 }
-
-.pie-chart-container h2 {
-  white-space: nowrap;
-  margin-bottom: 20px;
+.error-message {
+  color: red;
+  font-weight: 600;
+  margin: 10px 0;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 600px;
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.close-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.bar-chart-wrapper {
+  height: 320px;
+  width: 100%;
 }
 </style>
