@@ -174,6 +174,8 @@ export default {
       this.categories = Array.from(uniqueCats);
     },
     logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
       this.$router.push("/");
     },
     viewNotifications() {

@@ -13,6 +13,8 @@ export default {
   },
   methods: {
     logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
       this.$router.push('/');
     },
     viewNotifications() {
