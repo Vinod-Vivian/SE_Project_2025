@@ -4,52 +4,53 @@ export default {
   data() {
     return {
       notifications: 3, // dummy notification count
-      categories: [
+      loading: false,
+      selectedBranch: "Delhi",
+      selectedMode: "app",
+      branchOptions: [
         {
-          title: "Customer Service and Communication",
-          examples: [
-            "Staff behavior issues (some branches).",
-            "Long wait times and repeated information requests.",
-            "Lack of updates on policy and fee changes from the bank."
-          ]
+          label: "Delhi",
+          value: "Delhi"
         },
         {
-          title: "Loan Issues",
-          examples: [
-            "Unclear or unfair charges to loan terms and conditions.",
-            "Issues with repayment schedules or EMI deductions.",
-            "Lack of communication during loan approval process."
-          ]
+          label: "Mumbai/Bombay",
+          value: "Bombay"
         },
         {
-          title: "Transactions",
-          examples: [
-            "Unauthorized digital transactions reported by customers.",
-            "Delay in fund transfers or processing errors.",
-            "Failure in UPI or mobile transaction confirmations."
-          ]
+          label: "Bangalore",
+          value: "Bangalore"
         },
         {
-          title: "Account Openings/Closures",
-          examples: [
-            "Unnotified service charge deductions or maintenance fees.",
-            "Paperwork delays during account closures.",
-            "Unexpected inactive account penalties."
-          ]
-        },
-        {
-          title: "Digital Tech Issues",
-          examples: [
-            "Confusing IVR and customer support menu flow.",
-            "Lack of self-service options for common issues.",
-            "Poor experience using ATMs and mobile app glitches."
-          ]
+          label: "Chennai/Madras",
+          value: "Madras"
         }
-      ]
+      ],
+      modeOptions: [
+        {
+          label: "app",
+          value: "app"
+        },
+        {
+          label: "branch",
+          value: "branch"
+        },
+      ],
+      noDataFound: false,
+      issues: []
     };
+  },
+  computed: {
+    submitDisabled() {
+      return this.loading;
+    }
+  },
+  created() {
+    this.fetchIssues();
   },
   methods: {
     logout() {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userRole');
       this.$router.push('/');
     },
     viewNotifications() {
@@ -58,6 +59,38 @@ export default {
     navigate(section) {
       this.$router.push({ name: section });
     },
+    async fetchIssues() {
+      this.loading = true;
+      try {
+        const res = await fetch(
+          `http://localhost:5000/api/action_center`,
+          {
+            headers: {
+              "Content-Type": "application/json"
+            },
+            method: "POST",
+            body: JSON.stringify({
+              branch: this.selectedBranch,
+              mode: this.selectedMode
+            })
+          }
+        )
+
+        const data = await res.json();
+        this.loading = false;
+        if (data.message) {
+          this.noDataFound = true;
+          return;
+        }
+        
+        this.issues = data.sort((a, b) => b.Count - a.Count);
+      }
+      catch(e) {
+        console.log("Error in fetching issues. Traceback printed below...");
+        console.log(e);
+        this.loading = false;
+      }      
+    }
   }
 };
 </script>
@@ -91,19 +124,49 @@ export default {
       <!-- Action Centre Content -->
       <div class="content-area">
         <div class="action-centre">
-         
-
-          <!-- Category Cards -->
-          <div class="cards-grid">
-            <div v-for="(category, index) in categories" :key="index" class="issue-card">
-              <h3>{{ category.title }}</h3>
+          <!-- Form -->
+           <div class="form-container">
+              <form @submit.prevent="fetchIssues" class="form">
+                  <label class="form-label">
+                      <b>Select Branch  </b>
+                      <select v-model="selectedBranch">
+                        <option disabled value="">Select Branch</option>
+                        <option v-for="branch in branchOptions"
+                                :key="branch.value"
+                                :value="branch.value">
+                          {{ branch.label }}
+                        </option>
+                      </select>
+                  </label>
+                  <label class="form-label">
+                      <b>Select Mode  </b>
+                      <select v-model="selectedMode">
+                        <option disabled value="">Select Mode</option>
+                        <option v-for="mode in modeOptions"
+                                :key="mode.value"
+                                :value="mode.value">
+                          {{ mode.label }}
+                        </option>
+                      </select>
+                  </label>
+                  <button class="action-btn btn-blue" type="submit" :disabled="submitDisabled">
+                      {{ loading ? "Loading..." : "Fetch Issues" }}
+                  </button>
+              </form>
+          </div>
+          <!-- Issue Cards -->
+          <div v-if="this.loading"><b>Loading Issues for branch "{{ selectedBranch }}" and mode "{{ selectedMode }}"...</b></div>
+          <div v-else-if="!this.loading && !this.noDataFound" class="cards-grid">
+            <div v-for="(issue, index) in issues" :key="index" class="issue-card">
+              <h3>{{ issue.Category }} <b>({{ issue.Count }})</b></h3>
               <ul>
-                <li v-for="(example, i) in category.examples" :key="i">
+                <li v-for="(example, i) in issue.Examples" :key="i">
                   {{ example }}
                 </li>
               </ul>
             </div>
           </div>
+          <div v-else><b>No Issues found for branch "{{ selectedBranch }}" and mode "{{ selectedMode }}".</b></div>
         </div>
       </div>
     </div>
@@ -235,5 +298,35 @@ export default {
   color: #333;
   margin-bottom: 6px;
   line-height: 1.4;
+}
+
+.form-container {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+}
+
+.form-label {
+    margin-right: 20px;
+}
+
+.action-btn {
+  margin: 0 2px;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-blue {
+  background-color: #007bff9e;
+}
+
+.btn-blue:hover {
+  transform: scale(0.99);
+  background-color: #0056b3;
 }
 </style>
