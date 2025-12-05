@@ -128,7 +128,7 @@ export default {
       <!-- Content area split -->
       <div class="content-area">
         <p v-if="loading">Fetching feedbacks...</p>
-        <div v-if="!loading" class="filter-container">
+        <!-- <div v-if="!loading" class="filter-container">
           <div  class="filter-item">
             <label for="category">
               <b>Filter by Category:</b>
@@ -189,8 +189,79 @@ export default {
           </div>
 
           <button class="action-btn btn-grey" @click="resetFilter">Reset Filters</button>
+        </div> -->
+
+        <div class="filter-panel">
+          <div class="filter-header">
+            <h3 class="panel-title">Filter Feedbacks</h3>
+            <button @click="resetFilter" class="btn-reset">Reset</button>
+          </div>
+
+          <div class="filter-grid">
+            <div class="input-group span-2">
+              <label>Category</label>
+              <div class="select-wrapper">
+                <select v-model="categorySelected">
+                  <option selected value="All">All</option>
+                  <option v-for="(category, index) in categoryNames"
+                          :key="index"
+                          :value="category">
+                    {{ category }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group span-2">
+              <label>Branch/Location</label>
+              <div class="select-wrapper">
+                <select v-model="locationSelected">
+                  <option selected value="All">All</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Bombay">Mumbai/Bombay</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Madras">Chennai/Madras</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Sentiment</label>
+              <div class="select-wrapper">
+                <select v-model="sentimentSelected">
+                  <option selected value="All">All</option>
+                  <option value="+ve">Positive</option>
+                  <option value="-ve">Negative</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Mode</label>
+              <div class="select-wrapper">
+                <select v-model="modeSelected">
+                  <option selected value="All">All</option>
+                  <option value="app">App</option>
+                  <option value="branch">Branch</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Sort Order</label>
+              <div class="select-wrapper">
+                <select id="order" v-model="sortingOrder">
+                  <option selected value="ascending">Oldest to Newest</option>
+                  <option value="descending">Newest to Oldest</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
-        <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
+
+        <div class="feedback-container">
+          <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
+        </div>
       </div>
     </div>
   </div>
@@ -322,6 +393,122 @@ export default {
   gap: 10px;
 }
 
+.filter-panel {
+  background: white;
+  max-width: 800px;
+  margin: 0 auto 30px auto;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eaeaea;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-reset {
+  background: none;
+  border: none;
+  color: e74cc3c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.btn-reset:hover {
+  background: #fff5f5;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+@media (max-width: 768px) {
+  .filter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 768px) {
+  .span-2 {
+    grid-column: span 1;
+  }
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.75rem;
+  color: #888;
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.select-wrapper {
+  position: relative;
+}
+
+select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: #333;
+  background-color: #f8f9fa;
+  border: 1px solid e1e4e8;
+  border-radius: 6px;
+  cursor: pointer;
+  appearance: none;
+  outline: none;
+  transition: all 0.2s;
+}
+
+select:focus {
+  background-color: white;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+.select-wrapper::after {
+  content: "▼";
+  font-size: 0.7rem;
+  color: #888;
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .action-btn {
   margin: 0 2px;
   color: white;
@@ -340,5 +527,14 @@ export default {
 .btn-grey:hover {
   background-color: rgb(150, 149, 149);
   transform: scale(0.99);
+}
+
+.feedback-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 </style>
