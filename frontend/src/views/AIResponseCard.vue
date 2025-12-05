@@ -2,11 +2,15 @@
     <div class="complaint-response-card">
 
         <div class="feedback">
-          <h3 class="feedback-head">Feedback Detail:</h3>
+          <h3 class="feedback-head">Feedback Detail</h3>
+          
           <div class="feedback-content">
               <div class="feedback-content-text"><b>Feedback/complaint: </b>{{ feedback.Review_Text}}</div>
               <div class="feedback-content-category"><b>Category: </b>{{ feedback.Category }}</div>
               <div class="feedback-content-sentiment"><b>Sentiment: </b>{{ feedback.Sentiment === "+ve" ? "POSITIVE" : "NEGATIVE" }}</div>
+              <div class="feedback-content-location"><b>Location: </b>{{ feedback.Location }}</div>
+              <div class="feedback-content-mode"><b>Mode of Review: </b>{{ feedback.Mode_Review }}</div>
+              <div class="feedback-content-timestamp"><b>Timestamp: </b>{{ feedback.Timestamp }}</div>
           </div>
         </div>
         <span v-if="loading">Generating...</span>
@@ -110,10 +114,16 @@ padding:10px;
 }
 
 .feedback-head, .response-head {
-  margin: 5px 0;
+  margin: 10px 0;
+  text-align: center;
 }
 
-.feedback-content-text, .feedback-content-category, .feedback-content-sentiment {
+.feedback-content-text,
+.feedback-content-category,
+.feedback-content-sentiment,
+.feedback-content-location,
+.feedback-content-mode,
+.feedback-content-timestamp {
   margin: 5px 0;
 }
 
