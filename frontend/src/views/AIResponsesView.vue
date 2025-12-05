@@ -11,6 +11,10 @@ export default {
       notifications: 3, // dummy notification count
       feedbacks: [],
       categorySelected: "All",
+      sentimentSelected: "All",
+      modeSelected: "All",
+      locationSelected: "All",
+      sortingOrder: "ascending",
       loading: false
     };
   },
@@ -18,12 +22,36 @@ export default {
     categoryNames() {
       return this.feedbacks.map(obj => obj.Category)
     },
-    filteredFeedbacks() {
-      if (this.categorySelected === "All") {
-        return this.feedbacks;
+    sortedFeedbacks() {
+      if (this.sortingOrder === "descending") {
+        return this.feedbacks.sort((a, b) => {
+          return new Date(b.Timestamp) - new Date(a.Timestamp);
+        });
       } else {
-        return this.feedbacks.filter(feedback => feedback.Category === this.categorySelected);
-      }      
+        return this.feedbacks.sort((a, b) => {
+          return new Date(a.Timestamp) - new Date(b.Timestamp);
+        });
+      }
+    },
+    filteredFeedbacks() {
+      let feedbackArray = this.sortedFeedbacks;
+      if (this.categorySelected !== "All") {
+        feedbackArray = feedbackArray.filter(feedback => feedback.Category === this.categorySelected);
+      }
+      
+      if (this.sentimentSelected !== "All") {
+        feedbackArray = feedbackArray.filter(feedback => feedback.Sentiment === this.sentimentSelected);
+      }
+
+      if (this.modeSelected !== "All") {
+        feedbackArray = feedbackArray.filter(feedback => feedback.Mode_Review === this.modeSelected);
+      }
+
+      if (this.locationSelected !== "All") {
+        feedbackArray = feedbackArray.filter(feedback => feedback.Location === this.locationSelected);
+      }
+
+      return feedbackArray;
     }
   },
   created() {
@@ -59,6 +87,13 @@ export default {
         console.log("Error in fetching feedbacks");
         console.log(e);
       }
+    },
+    resetFilter() {
+      this.categorySelected = "All";
+      this.sentimentSelected = "All";
+      this.modeSelected = "All";
+      this.locationSelected = "All";
+      this.sortingOrder = "ascending";
     }
   }
 };
@@ -93,18 +128,67 @@ export default {
       <!-- Content area split -->
       <div class="content-area">
         <p v-if="loading">Fetching feedbacks...</p>
-        <div v-if="!loading" class="filter-row">
-          <label for="category">
-            <b>Filter by category:</b>
-          </label>
-          <select id="category" v-model="categorySelected">
-            <option selected value="All">All</option>
-            <option v-for="(category, index) in categoryNames"
-                    :key="index"
-                    :value="category">
-              {{ category }}
-            </option>
-          </select>
+        <div v-if="!loading" class="filter-container">
+          <div  class="filter-item">
+            <label for="category">
+              <b>Filter by Category:</b>
+            </label>
+            <select id="category" v-model="categorySelected">
+              <option selected value="All">All</option>
+              <option v-for="(category, index) in categoryNames"
+                      :key="index"
+                      :value="category">
+                {{ category }}
+              </option>
+            </select>
+          </div>          
+
+          <div class="filter-item">
+            <label for="sentiment">
+              <b>Sentiment:</b>
+            </label>
+            <select id="sentiment" v-model="sentimentSelected">
+              <option selected value="All">All</option>
+              <option value="+ve">Positive</option>
+              <option value="-ve">Negative</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="mode">
+              <b>Mode of Review:</b>
+            </label>
+            <select id="mode" v-model="modeSelected">
+              <option selected value="All">All</option>
+              <option value="app">App</option>
+              <option value="branch">Branch</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="location">
+              <b>Branch/Location:</b>
+            </label>
+            <select id="location" v-model="locationSelected">
+              <option selected value="All">All</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Bombay">Mumbai/Bombay</option>
+              <option value="Bangalore">Bangalore</option>
+              <option value="Madras">Chennai/Madras</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="order">
+              <b>Order by:</b>
+            </label>
+            <select id="order" v-model="sortingOrder">
+              <option selected value="ascending">Oldest to Newest</option>
+              <option value="descending">Newest to Oldest</option>
+            </select>
+          </div>
+
+          <button class="action-btn btn-grey" @click="resetFilter">Reset Filters</button>
         </div>
         <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
       </div>
@@ -224,9 +308,37 @@ export default {
   margin-right: 8px;
 }
 
-.filter-row {
+.filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.filter-item {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.action-btn {
+  margin: 0 2px;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-grey {
+  background-color: grey;
+}
+
+.btn-grey:hover {
+  background-color: rgb(150, 149, 149);
+  transform: scale(0.99);
 }
 </style>
