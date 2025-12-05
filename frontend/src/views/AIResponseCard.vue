@@ -145,32 +145,29 @@ padding:10px;
 
 .btn-blue {
   background-color: #007bff9e;
-  border: 2px solid #007bff;
 }
 
 .btn-blue:hover {
   background-color: #0056b3;
-  border: none;
+  transform: scale(0.99);
 }
 
 .btn-yel {
   background-color: #f2f83480;
-  border: 2px solid #f2f834;
   color: black;
 }
 
 .btn-yel:hover {
   background-color: #dae02e;
-  border: none;
+  transform: scale(0.99);
 }
 
 .btn-red {
   background-color: #ff08008e;
-  border: 2px solid #ff0800;
 }
 
 .btn-red:hover {
   background-color: #ce0700;
-  border: none;
+  transform: scale(0.99);
 }
 </style>
