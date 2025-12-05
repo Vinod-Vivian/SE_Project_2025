@@ -10,8 +10,21 @@ export default {
     return {
       notifications: 3, // dummy notification count
       feedbacks: [],
+      categorySelected: "All",
       loading: false
     };
+  },
+  computed: {
+    categoryNames() {
+      return this.feedbacks.map(obj => obj.Category)
+    },
+    filteredFeedbacks() {
+      if (this.categorySelected === "All") {
+        return this.feedbacks;
+      } else {
+        return this.feedbacks.filter(feedback => feedback.Category === this.categorySelected);
+      }      
+    }
   },
   created() {
     this.fetchFeedbacks();
@@ -80,7 +93,20 @@ export default {
       <!-- Content area split -->
       <div class="content-area">
         <p v-if="loading">Fetching feedbacks...</p>
-        <AIResponseCard v-for="(item, index) in feedbacks" :key="index" :feedback="item" />
+        <div v-if="!loading" class="filter-row">
+          <label for="category">
+            <b>Filter by category:</b>
+          </label>
+          <select id="category" v-model="categorySelected">
+            <option selected value="All">All</option>
+            <option v-for="(category, index) in categoryNames"
+                    :key="index"
+                    :value="category">
+              {{ category }}
+            </option>
+          </select>
+        </div>
+        <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
       </div>
     </div>
   </div>
@@ -192,5 +218,15 @@ export default {
 }
 .right-half .emerging-issues {
   margin-bottom: 18px;
+}
+
+.filter-label {
+  margin-right: 8px;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 </style>
