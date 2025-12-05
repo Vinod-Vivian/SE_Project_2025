@@ -14,7 +14,7 @@
     </div>
 
     <div class="card-tags">
-      <span :class="['tag', 'sentiment', sentimentClass]">{{ feedback.Sentiment }}</span>
+      <span :class="['tag', 'sentiment', sentimentClass]">{{ feedback.Sentiment === "+ve" ? "POSTIVE" : "NEGATIVE" }}</span>
       <span class="tag">Location/Branch</span>
       <span class="tag">{{ feedback.Location }}</span>
       <span class="tag">Mode</span>
@@ -25,8 +25,44 @@
       <small><strong>Category:</strong> {{ feedback.Category }}</small>
     </div>
 
-    <div class="card-footer">
-      <button class="ai-btn">Generate AI Response</button>
+    <div v-if="!aiResponse" class="card-footer">
+      <button
+        @click="generateResponse"
+        class="ai-btn"
+        :disabled="loading"
+      >
+        <span v-if="loading">Thinking...</span>
+        <span v-else>Generate AI Response</span>
+      </button>
+    </div>
+
+    <div v-else class="ai-section">
+      <div class="ai-label">
+        AI Suggestion
+      </div>
+
+      <div v-if="!editing" class="response-view">
+        <p class="response-text">{{ aiResponse }}</p>
+
+        <div class="button-row">
+          <button @click="approve" class="btn-success">Approve & Send</button>
+          <button @click="edit" class="btn-secondary">Edit</button>
+          <button @click="reject" class="btn-danger">Reject</button>
+        </div>
+      </div>
+
+      <div v-else class="response-edit">
+        <textarea
+          v-model="editableText"
+          rows="3"
+          class="edit-textarea">
+        </textarea>
+
+        <div class="button-row">
+          <button @click="saveEdit" class="btn-primary">Save Changes</button>
+          <button @click="cancelEdit" class="btn-ghost">Cancel</button>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -312,5 +348,120 @@ padding:10px;
 
 .ai-btn:hover {
   background-color: #357abd;
+}
+
+.ai-section {
+  background-color: #f4f8fb;
+  border-top: 1px solid #e1e8ed;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.ai-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4a90e2;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.response-text {
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+
+.edit-textarea {
+  width: 97%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  margin-bottom: 10px;
+  background: white;
+}
+
+.edit-textarea:focus {
+  outline: 2px solid #4a90e2;
+  border-color: transparent;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: #4a90e2;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #357abd;
+}
+
+.btn-success {
+  background: #2ecc71;
+  color: white;
+}
+
+.btn-success:hover {
+  background: #27ae60;
+}
+
+.btn-secondary {
+  background: #e2e6ea;
+  color: #444;
+}
+
+.btn-secondary:hover {
+  background: #dbe0e5;
+}
+
+.btn-danger {
+  background: #fff5f5;
+  color: #e74c3c;
+}
+
+.btn-danger:hover {
+  background: #feebeb;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #666;
+}
+
+.btn-ghost:hover {
+  text-decoration: underline;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
