@@ -1,5 +1,37 @@
 <template>
-    <div class="complaint-response-card">
+
+  <div :class="['feedback-card', 'sentiment', sentimentClass]">
+
+    <div class="card-header">
+      <h3 class="card-title">Feedback Detail</h3>
+      <span class="timestamp">{{ feedback.Timestamp }}</span>
+    </div>
+
+    <div class="card-body">
+      <p class="feedback-text">
+        {{ feedback.Review_Text }}
+      </p>
+    </div>
+
+    <div class="card-tags">
+      <span :class="['tag', 'sentiment', sentimentClass]">{{ feedback.Sentiment }}</span>
+      <span class="tag">Location/Branch</span>
+      <span class="tag">{{ feedback.Location }}</span>
+      <span class="tag">Mode</span>
+      <span class="tag">{{ feedback.Mode_Review }}</span>
+    </div>
+
+    <div class="category-info">
+      <small><strong>Category:</strong> {{ feedback.Category }}</small>
+    </div>
+
+    <div class="card-footer">
+      <button class="ai-btn">Generate AI Response</button>
+    </div>
+
+  </div>
+
+    <!-- <div class="complaint-response-card">
 
         <div class="feedback">
           <h3 class="feedback-head">Feedback Detail</h3>
@@ -30,7 +62,7 @@
           <button v-if="responseGenerated && editing" class="action-btn btn-blue" @click="saveEdit">Save Edit</button>
           <button v-if="responseGenerated && editing" class="action-btn btn-red" @click="cancelEdit">Cancel</button>
         </div>
-    </div>
+    </div> -->
 </template>
 
 <script>
@@ -46,6 +78,11 @@ export default {
       editing: false,
       editableText: "",
       loading: false
+    }
+  },
+  computed: {
+    sentimentClass() {
+      return this.feedback.Sentiment === "+ve" ? "positive" : "negative";
     }
   },
   methods: {
@@ -179,5 +216,101 @@ padding:10px;
 .btn-red:hover {
   background-color: #ce0700;
   transform: scale(0.99);
+}
+
+.feedback-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  max-width: 800px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.feedback-card.sentiment.negative {
+  border-left: 5px solid #f5d8dc;
+}
+
+.feedback-card.sentiment.positive {
+  border-left: 5px solid #d8f5dc;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.timestamp {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.feedback-text {
+  font-size: 1.1rem;
+  color: #2c3e50;
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.card-tags {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.tag {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background-color: #f0f0f0;
+  color: #555;
+  font-weight: 600;
+}
+
+.tag.sentiment.negative {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.tag.sentiment.positive {
+  background-color: #ebffee;
+  color: #28c665;
+}
+
+.category-info {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.card-footer {
+  text-align: right;
+}
+
+.ai-btn {
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.ai-btn:hover {
+  background-color: #357abd;
 }
 </style>
