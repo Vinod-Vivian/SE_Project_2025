@@ -53,7 +53,7 @@ export default {
   <div class="login-container">
     <header class="login-header">
       <h1>Insightify</h1>
-      <p class="tagline">AI powered feedback analysis system</p>
+      <p class="tagline">AI-powered feedback analysis system</p>
     </header>
     <div class="login-form">
       <input
