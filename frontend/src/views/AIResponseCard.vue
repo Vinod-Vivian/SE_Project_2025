@@ -4,7 +4,7 @@
 
     <div class="card-header">
       <h3 class="card-title">Feedback Detail</h3>
-      <span class="timestamp">{{ feedback.Timestamp }}</span>
+      <span class="timestamp">{{ feedback.TicketID }} | {{ feedback.Timestamp }}</span>
     </div>
 
     <div class="card-body">
@@ -149,9 +149,20 @@ export default {
     },
     approve() {
       // To be modified
+      const ticketID = this.feedback.TicketID;
+      const comms_email = this.feedback.CommunicationEmail;
+      const closedBy = localStorage.getItem("userIdentifier");
+      const approvedResponse = this.aiResponse;
       this.aiResponse = null;
       this.responseGenerated = false;
-      alert("Message sent to customer email");
+
+      const body = JSON.stringify({
+        "ticketID": ticketID,
+        "email": comms_email,
+        "closedBy": closedBy,
+        "response": approvedResponse
+      })
+      alert(`Ready to send body: ${body}`);
     },
     edit(){
       this.editableText = this.aiResponse;
