@@ -18,21 +18,48 @@ def extract_reviews_with_metadata(docx_path):
                 data.append((timestamp, location, review_text, mode))
     return pd.DataFrame(data, columns=["Timestamp", "Location", "Review_Text", "Mode_Review"])
 
-# ---------- STEP 2: Load pretrained sentiment model ----------
-debug("⚙️ Loading sentiment model (DistilBERT)...")
+# ---------- STEP 2: Load IMPROVED sentiment model ----------
+debug("⚙️ Loading sentiment model (Roberta for Reviews)...")
+
+# We use a model better suited for public comments/reviews than the previous movie-review model
 sentiment_model = pipeline(
     "sentiment-analysis",
-    model="distilbert-base-uncased-finetuned-sst-2-english"
+    model="cardiffnlp/twitter-roberta-base-sentiment",
+    tokenizer="cardiffnlp/twitter-roberta-base-sentiment"
 )
 debug("✅ Model loaded successfully.")
 
 # ---------- STEP 3: Classify sentiment ----------
 def classify_sentiment(df):
     sentiments = []
+    
+    # ✅ UPDATED MAPPING: Merging Neutral into Negative
+    # LABEL_0 = Negative -> "-ve"
+    # LABEL_1 = Neutral  -> "-ve" (Treating Neutral as Negative)
+    # LABEL_2 = Positive -> "+ve"
+    
+    label_map = {
+        "LABEL_0": "-ve",
+        "LABEL_1": "-ve",  # <--- This is the key change
+        "LABEL_2": "+ve"
+    }
+    
     for text in df["Review_Text"]:
-        result = sentiment_model(text[:512])[0]  # BERT token limit
-        label = result["label"]
-        sentiments.append("+ve" if label == "POSITIVE" else "-ve")
+        try:
+            # truncation=True handles the 512 limit safely
+            result = sentiment_model(text, truncation=True, max_length=512)[0]
+            
+            raw_label = result["label"]
+            
+            # Map the model's label to your format
+            mapped_sentiment = label_map.get(raw_label, "-ve") # Default to -ve if unsure
+            sentiments.append(mapped_sentiment)
+            
+        except Exception as e:
+            debug(f"⚠️ Error analyzing review: {e}")
+            # If error, treat as negative (safe fail)
+            sentiments.append("-ve")
+            
     df["Sentiment"] = sentiments
     return df
 
@@ -42,7 +69,11 @@ def main():
     output_path = "banking_app_reviews_sentiment.csv"
 
     debug("📂 Extracting reviews with metadata...")
-    df = extract_reviews_with_metadata(input_path)
+    try:
+        df = extract_reviews_with_metadata(input_path)
+    except Exception as e:
+        debug(f"❌ Error reading DOCX file: {e}")
+        return
 
     debug(f"🤖 Running sentiment analysis on {len(df)} reviews...")
     df = classify_sentiment(df)

@@ -1,3 +1,4 @@
 virenv_back
 __pycache__
-banking_app_reviews_sentiment.csv
+*.csv
+*.json
