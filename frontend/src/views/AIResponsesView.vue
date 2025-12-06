@@ -113,7 +113,7 @@ export default {
     closeModal() {
       this.openModal = false;
     },
-    bulkReply() {
+    async bulkReply() {
       const feedbacksToReply = this.filteredFeedbacks;
       const closedBy = localStorage.getItem("userIdentifier");
       const body = JSON.stringify({
@@ -121,7 +121,28 @@ export default {
         "response": this.templateResponse,
         "closedBy": closedBy
       });
-      alert(`Ready to bulk reply: ${body}`);
+
+      const token = localStorage.getItem("authToken");
+
+      const res = await fetch(
+        `http://localhost:5000/api/mail/bulk_response`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": 'application/json'
+          },
+          body: body
+        }
+      )
+
+      const data = await res.json();
+
+      if (data.message === "success") {
+        alert("All responses sent successfully!")
+        this.fetchFeedbacks();
+      } else {
+        alert("Messages not sent due to backend issues! Contact IT.");
+      }
       this.openModal = false;
       this.templateResponse = "";
       this.resetFilter();

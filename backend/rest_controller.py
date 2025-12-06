@@ -228,6 +228,41 @@ def send_response():
 
     except Exception as e: return jsonify({"error": str(e)}), 500
 
+@app.route('/api/mail/bulk_response', methods=["POST"])
+def send_bulk_response():
+    try:
+        data = request.get_json(force=True)
+        for feedback_db in APP_CACHE["feedback_table"]:
+            for feedback_req in data["feedbacks"]:
+                if feedback_db["TicketID"] == feedback_req["TicketID"]:
+                    # Get the comm email
+                    sendee_email = feedback_db["CommunicationEmail"]
+                    # get the response text 
+                    responseText = data["response"]
+                    # Send email
+                    msg = Message(
+                        subject=f"Bank Response on Feedback",
+                        recipients=[sendee_email],
+                        body=responseText,
+                        sender=app.config['MAIL_DEFAULT_SENDER']
+                    )
+
+                    try:
+                        with app.app_context():
+                            mail.send(msg)
+                        
+                    except Exception as e:
+                        return jsonify({"status": "error", "error": str(e)}), 500
+                    
+                    # Update resolve status
+                    feedback_db["ResolveStatus"] = True
+                    # Update closeBy
+                    feedback_db["ClosedBy"] = data["closedBy"]
+
+        return jsonify({"message": "success"})
+
+    except Exception as e: return jsonify({"error": str(e)}), 500
+
 @app.route('/api/mail/<department>/<int:review_id>')
 def send_review_notification(department, review_id):
     msg = Message(
