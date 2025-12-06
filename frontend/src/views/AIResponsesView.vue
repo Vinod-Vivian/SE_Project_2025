@@ -14,7 +14,10 @@ export default {
   data() {
     return {
       notifications: 0,
+      openModal: false,
+      templateResponse: "",
       feedbacks: [],
+      tID: "",
       categorySelected: "All",
       sentimentSelected: "All",
       modeSelected: "All",
@@ -62,6 +65,7 @@ export default {
     },
     filteredFeedbacks() {
       let feedbackArray = this.sortedFeedbacks;
+
       if (this.categorySelected !== "All") {
         feedbackArray = feedbackArray.filter(feedback => feedback.Category === this.categorySelected);
       }
@@ -76,6 +80,10 @@ export default {
 
       if (this.locationSelected !== "All") {
         feedbackArray = feedbackArray.filter(feedback => feedback.Location === this.locationSelected);
+      }
+
+      if (this.tID !== "") {
+        feedbackArray = feedbackArray.filter(feedback => feedback.TicketID.toLowerCase() === this.tID.toLowerCase());
       }
 
       return feedbackArray;
@@ -99,6 +107,25 @@ export default {
     parseTimestamp(ts) {
       return new Date(ts.replace(" ", "T"));
     },
+    showTemplate() {
+      this.openModal = true;
+    },
+    closeModal() {
+      this.openModal = false;
+    },
+    bulkReply() {
+      const feedbacksToReply = this.filteredFeedbacks;
+      const closedBy = localStorage.getItem("userIdentifier");
+      const body = JSON.stringify({
+        "feedbacks": feedbacksToReply,
+        "response": this.templateResponse,
+        "closedBy": closedBy
+      });
+      alert(`Ready to bulk reply: ${body}`);
+      this.openModal = false;
+      this.templateResponse = "";
+      this.resetFilter();
+    },
     async fetchFeedbacks() {
       const token = localStorage.getItem('authToken');
       this.loading = true;
@@ -115,7 +142,7 @@ export default {
         )
 
         const data = await res.json();
-        this.feedbacks = data;
+        this.feedbacks = data.filter(obj => obj.ResolveStatus === false);
         this.loading = false;
       }
       catch(e) {
@@ -129,6 +156,7 @@ export default {
       this.modeSelected = "All";
       this.locationSelected = "All";
       this.sortingOrder = "ascending";
+      this.tID = "";
     }
   }
 };
@@ -162,7 +190,7 @@ export default {
 
       <!-- Content area split -->
       <div class="content-area">
-        <p v-if="loading">Fetching feedbacks...</p>
+        <p v-if="loading" style="color: grey;">Fetching feedbacks...</p>
         <!-- <div v-if="!loading" class="filter-container">
           <div  class="filter-item">
             <label for="category">
@@ -225,6 +253,27 @@ export default {
 
           <button class="action-btn btn-grey" @click="resetFilter">Reset Filters</button>
         </div> -->
+        
+        <div v-if="openModal" class="modal-backdrop" @click.self="closeModal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Edit and Confirm template email</h3>
+            </div>
+
+            <div class="modal-body response-text">
+              <textarea
+                v-model="templateResponse"
+                rows="25"
+                class="edit-textarea">
+              </textarea>
+            </div>
+
+            <div class="modal-footer">
+              <button class="btn-ghost" @click="closeModal">Cancel</button>
+              <button class="btn-primary" @click="bulkReply">Yes, Bulk Reply</button>
+            </div>
+          </div>
+        </div>
 
         <div v-if="!loading" class="filter-panel">
           <div class="filter-header">
@@ -248,6 +297,13 @@ export default {
             </div>
 
             <div class="input-group span-2">
+              <label>Search by Ticket ID</label>
+              <div class="text-input-wrapper">
+                <input type="text" v-model="tID" placeholder="Enter Ticket ID" />
+              </div>
+            </div>
+
+            <div class="input-group">
               <label>Branch/Location</label>
               <div class="select-wrapper">
                 <select v-model="locationSelected">
@@ -307,9 +363,12 @@ export default {
               </div>
             </div>
           </div>
+          <div class="filter-footer">
+            <button @click="showTemplate">Reply to Selected Feedbacks</button>
+          </div>
         </div>
 
-        <div v-if="filteredFeedbacks" class="feedback-container">
+        <div v-if="filteredFeedbacks.length > 0" class="feedback-container">
           <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
         </div>
 
@@ -497,6 +556,39 @@ export default {
   gap: 15px;
 }
 
+.filter-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+  margin-left: -20px;
+  margin-right: -20px;
+}
+
+.filter-footer button {
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 40px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: backgroun-color 0.2s transform 0.1s;
+  box-shadow: 0 2px 5px rgba(74, 144, 226, 0.3);
+}
+
+.filter-footer button:hover {
+  background-color: #357abd;
+  transform: translateY(-1px);
+}
+
+.filter-footer button:active {
+  transform: translateY(0);
+}
+
 @media (max-width: 768px) {
   .filter-grid {
     grid-template-columns: 1fr 1fr;
@@ -538,7 +630,7 @@ select {
   font-size: 0.95rem;
   color: #333;
   background-color: #f8f9fa;
-  border: 1px solid e1e4e8;
+  border: 1px solid #e1e4e8;
   border-radius: 6px;
   cursor: pointer;
   appearance: none;
@@ -569,7 +661,7 @@ input[type="date"] {
   font-size: 0.95rem;
   color: #333;
   background-color: #f8f9fa;
-  border: 1px solid e1e4e8;
+  border: 1px solid #e1e4e8;
   border-radius: 6px;
   cursor: pointer;
   appearance: none;
@@ -578,6 +670,26 @@ input[type="date"] {
 }
 
 input[type="date"]:focus {
+  background-color: white;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+input[type="text"] {
+  width: 93.5%;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: #333;
+  background-color: #f8f9fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  cursor: pointer;
+  appearance: none;
+  outline: none;
+  transition: all 0.2s;
+}
+
+input[type="text"]:focus {
   background-color: white;
   border-color: #4a90e2;
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
@@ -614,5 +726,135 @@ date-input-wrapper {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.response-text {
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+
+.edit-textarea {
+  width: 97%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  margin-bottom: 10px;
+  background: white;
+}
+
+.edit-textarea:focus {
+  outline: 2px solid #4a90e2;
+  border-color: transparent;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-content {
+  background: white;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+}
+
+.modal-header {
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.modal-body {
+  padding: 20px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.modal-footer {
+  padding: 15px 20px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #f0f0f0;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: #4a90e2;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #357abd;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #666;
+}
+
+.btn-ghost:hover {
+  text-decoration: underline;
 }
 </style>
