@@ -20,6 +20,8 @@ export default {
       modeSelected: "All",
       locationSelected: "All",
       sortingOrder: "ascending",
+      dateFrom: null,
+      dateTo: null,
       loading: false
     };
   },
@@ -32,8 +34,28 @@ export default {
         return this.feedbacks.sort((a, b) => {
           return new Date(b.Timestamp) - new Date(a.Timestamp);
         });
-      } else {
+      } else if (this.sortingOrder === "ascending") {
         return this.feedbacks.sort((a, b) => {
+          return new Date(a.Timestamp) - new Date(b.Timestamp);
+        });
+      } else if (this.sortingOrder === "custom") {
+        const range_feedbacks = this.feedbacks.filter(feedback => {
+          const feedbackDate = this.parseTimestamp(feedback.Timestamp);
+
+          if (this.dateFrom) {
+            const from = new Date(this.dateFrom);
+            if (feedbackDate < from) return false;
+          }
+
+          if (this.dateTo) {
+            const to = new Date(this.dateTo);
+            if (feedbackDate > to) return false;
+          }
+
+          return true;
+        });
+        
+        return range_feedbacks.sort((a, b) => {
           return new Date(a.Timestamp) - new Date(b.Timestamp);
         });
       }
@@ -73,6 +95,9 @@ export default {
     },
     navigate(section) {
       this.$router.push({ name: section });
+    },
+    parseTimestamp(ts) {
+      return new Date(ts.replace(" ", "T"));
     },
     async fetchFeedbacks() {
       const token = localStorage.getItem('authToken');
@@ -263,14 +288,33 @@ export default {
                 <select id="order" v-model="sortingOrder">
                   <option selected value="ascending">Oldest to Newest</option>
                   <option value="descending">Newest to Oldest</option>
+                  <option value="custom">Custom</option>
                 </select>
+              </div>
+            </div>
+
+            <div v-if="sortingOrder == 'custom'" class="input-group">
+              <label>From</label>
+              <div class="date-input-wrapper">
+                <input type="date" v-model="dateFrom" />
+              </div>
+            </div>
+
+            <div v-if="sortingOrder == 'custom'" class="input-group">
+              <label>To</label>
+              <div class="date-input-wrapper">
+                <input type="date" v-model="dateTo" />
               </div>
             </div>
           </div>
         </div>
 
-        <div class="feedback-container">
+        <div v-if="filteredFeedbacks" class="feedback-container">
           <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
+        </div>
+
+        <div v-else class="feedback-container">
+          <label style="color: grey;">No Feebacks/Complaints found</label>
         </div>
       </div>
     </div>
@@ -517,6 +561,30 @@ select:focus {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+input[type="date"] {
+  width: 86%;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: #333;
+  background-color: #f8f9fa;
+  border: 1px solid e1e4e8;
+  border-radius: 6px;
+  cursor: pointer;
+  appearance: none;
+  outline: none;
+  transition: all 0.2s;
+}
+
+input[type="date"]:focus {
+  background-color: white;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+date-input-wrapper {
+  position: relative;
 }
 
 .action-btn {
