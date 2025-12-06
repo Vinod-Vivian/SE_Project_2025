@@ -1,20 +1,17 @@
-from sys import stdout
-import pandas as pd
 import json
-from sklearn.cluster import AgglomerativeClustering
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
-from keybert import KeyBERT
-from transformers import pipeline
+import pandas as pd
 from flask import jsonify, has_app_context
 from util import debug
 
 # Global Cache for Models
 bart_classifier = None
 
-# ---------- PART 1: THE NEW ROUTING SYSTEM (Feature 1) ----------
+# ---------- PART 1: THE ROUTING SYSTEM ----
 def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     global bart_classifier
+    
+    # ✅ LAZY IMPORT: Only load these heavy libraries when this function actually runs
+    from transformers import pipeline 
     
     debug("🚦 Starting Feedback Routing Engine (Batch Mode)...")
     
@@ -24,7 +21,7 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     except:
         return {"error": "CSV not found"}
 
-    # 2. Load AI Model (DistilBART for speed)
+    # 2. Load AI Model
     if bart_classifier is None:
         debug("⚙️ Loading Routing Model (DistilBART)...")
         bart_classifier = pipeline(
@@ -40,37 +37,25 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     INTENTS = ["Complaint", "Query", "Suggestion", "Appreciation"]
 
     # 3. PREPARE BATCH DATA
-    # We take ALL reviews (no .head() limit)
-    # Filter out empty strings to prevent errors
     df = df.dropna(subset=["Review_Text"])
     all_texts = df["Review_Text"].tolist()
     
-    debug(f"🔄 Processing {len(all_texts)} reviews in BATCHES (Much Faster)...")
+    debug(f"🔄 Processing {len(all_texts)} reviews in BATCHES...")
 
-    # 4. RUN BATCH INFERENCE
-    # Instead of a for loop, we pass the whole list!
-    # batch_size=8 is good for CPU.
-    
     routed_data = []
     dept_counts = {d: 0 for d in DEPARTMENTS}
 
-    # Run Department Classification (Batch)
-    debug("   ╰─ Classifying Departments...")
+    # 4. RUN BATCH INFERENCE
     dept_results = bart_classifier(all_texts, DEPARTMENTS, multi_label=False, batch_size=8)
-    
-    # Run Intent Classification (Batch)
-    debug("   ╰─ Classifying Intents...")
     intent_results = bart_classifier(all_texts, INTENTS, multi_label=False, batch_size=8)
 
     # 5. MERGE RESULTS
-    debug("   ╰─ Aggregating results...")
     for i, text in enumerate(all_texts):
         top_dept = dept_results[i]["labels"][0]
         top_intent = intent_results[i]["labels"][0]
         
         dept_counts[top_dept] += 1
         
-        # Only keep 20 recent examples for JSON size
         if i < 20:
             routed_data.append({
                 "Review": text[:100] + "...",
@@ -90,10 +75,14 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     return result
 
 
-# ---------- PART 2: THE EXISTING CLUSTERING (Branch/Mode) ----------
-# (I kept your original code here so you don't lose it)
-
+# ---------- PART 2: THE CLUSTERING SYSTEM ----------
 def analyze_branch_mode(branch: str, mode: str):
+    # ✅ LAZY IMPORT: Move these heavy imports inside here too
+    from sklearn.cluster import AgglomerativeClustering
+    from sentence_transformers import SentenceTransformer
+    from sklearn.metrics.pairwise import cosine_similarity
+    from keybert import KeyBERT
+
     df = pd.read_csv("banking_app_reviews_sentiment.csv")
     try:
         branch = branch.strip().title()
@@ -111,7 +100,7 @@ def analyze_branch_mode(branch: str, mode: str):
 
         texts = df_filtered["Review_Text"].tolist()
         
-        # Clustering Logic (Same as before)
+        # Clustering Logic
         model = SentenceTransformer("all-MiniLM-L6-v2")
         embeddings = model.encode(texts, show_progress_bar=False)
         clustering = AgglomerativeClustering(n_clusters=None, metric="precomputed", linkage="average", distance_threshold=0.35)
@@ -141,6 +130,4 @@ def analyze_branch_mode(branch: str, mode: str):
         return jsonify({"error": str(e)}) if has_app_context() else {"error": str(e)}
 
 if __name__ == "__main__":
-    # Test Routing
     print(json.dumps(generate_routing_stats(), indent=4))
-    

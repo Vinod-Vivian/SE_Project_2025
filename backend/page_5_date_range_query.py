@@ -7,14 +7,32 @@ import json
 from flask import jsonify, has_app_context
 from util import debug  
 
-# ---------- STEP 1: Load dataset ----------
-df = pd.read_csv("banking_app_reviews_sentiment.csv")
-df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="coerce")
-df = df.dropna(subset=["Timestamp"])
+# ---------- STEP 1: Load dataset ON DEMAND ----------
+def load_reviews_data():
+    """Load CSV only when needed - safe for lazy import"""
+    try:
+        df = pd.read_csv("banking_app_reviews_sentiment.csv")
+        df["Timestamp"] = pd.to_datetime(df["Timestamp"], errors="coerce")
+        df = df.dropna(subset=["Timestamp"])
+        debug("✅ CSV loaded successfully for date range query")
+        return df
+    except FileNotFoundError:
+        debug("❌ CSV file not found - sentiment analysis not run yet")
+        return pd.DataFrame()  # Empty DF - safe fallback
+    except Exception as e:
+        debug(f"❌ Error loading CSV: {e}")
+        return pd.DataFrame()
+
 
 # ---------- STEP 2: Main Analysis Function ----------
 def analyze_feedbacks(period: str, from_date: str, to_date: str):
     try:
+        # ✅ LOAD DATA ON DEMAND (after sentiment script creates CSV)
+        df = load_reviews_data()
+        if df.empty:
+            result = {"message": "No data available. Run sentiment analysis first."}
+            return jsonify(result) if has_app_context() else result
+        
         start = pd.to_datetime(from_date)
         end = pd.to_datetime(to_date)
         df_range = df[(df["Timestamp"] >= start) & (df["Timestamp"] <= end)].copy()

@@ -4,6 +4,7 @@ Fixes: Double Startup Loop & Background AI Loading.
 """
 
 from flask import Flask, request, jsonify
+from flask_mail import Mail, Message
 from flask_cors import CORS
 import jwt
 import datetime
@@ -30,6 +31,17 @@ admin_user = {
     'password_hash': generate_password_hash('admin@123'),
     'role': 'admin'
 }
+
+# ---------- MailHog configuration ----------
+app.config['MAIL_SERVER'] = 'localhost'
+app.config['MAIL_PORT'] = 1025
+app.config['MAIL_USE_TLS'] = False
+app.config['MAIL_USE_SSL'] = False
+app.config['MAIL_USERNAME'] = "admin@insightify.com"
+app.config['MAIL_PASSWORD'] = "admin@123"
+app.config['MAIL_DEFAULT_SENDER'] = 'admin@insightify.com'
+
+mail = Mail(app)
 
 # ---------- GLOBAL CACHE ----------
 APP_CACHE = {
@@ -181,6 +193,24 @@ def action_center():
         data = request.get_json(force=True)
         return page_6_action_center.analyze_branch_mode(str(data.get("branch", "")), str(data.get("mode", "")))
     except Exception as e: return jsonify({"error": str(e)}), 500
+
+@app.route('/api/mail/<department>/<int:review_id>')
+def send_review_notification(department, review_id):
+    msg = Message(
+        subject=f"🚨 Review #{review_id} Needs Attention - {department.title()}",
+        recipients=[f"{department}@gmail.com"],
+        body=f"""Review {review_id} flagged as negative in {department.title()} department.
+
+Please login to dashboard and resolve it.""",
+        sender=app.config['MAIL_DEFAULT_SENDER']
+    )
+    
+    try:
+        with app.app_context():
+            mail.send(msg)
+        return jsonify({"status": "success", "review_id": review_id, "department": department})
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
 
 # ---------- SMART STARTUP (Prevents Double Run) ----------
 if __name__ == "__main__":
