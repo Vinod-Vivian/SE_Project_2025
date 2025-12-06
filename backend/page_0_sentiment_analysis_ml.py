@@ -7,16 +7,20 @@ from util import debug   # ✅ Import global debug utilities
 def extract_reviews_with_metadata(docx_path):
     doc = docx.Document(docx_path)
     data = []
+    uniq_ID = 0
 
     for para in doc.paragraphs:
         line = para.text.strip()
-        # Expecting format: "Timestamp | Location | Review text | Mode"
+        # Expecting format: "ID | CommunicationEmail | Timestamp | Location | Review text | Mode | ResolveStatus | ClosedBy"
         if "|" in line and any(city in line for city in ["Bombay", "Madras", "Bangalore", "Delhi"]):
             parts = [p.strip() for p in line.split("|")]
             if len(parts) == 4:
                 timestamp, location, review_text, mode = parts
-                data.append((timestamp, location, review_text, mode))
-    return pd.DataFrame(data, columns=["Timestamp", "Location", "Review_Text", "Mode_Review"])
+                id = "T" + str(uniq_ID)
+                comm_email = f"user_{id}@email.com"
+                data.append((id, comm_email, timestamp, location, review_text, mode, False, "Unresolved"))
+                uniq_ID += 1
+    return pd.DataFrame(data, columns=["TicketID", "CommunicationEmail", "Timestamp", "Location", "Review_Text", "Mode_Review", "ResolveStatus", "ClosedBy"])
 
 # ---------- STEP 2: Load IMPROVED sentiment model ----------
 debug("⚙️ Loading sentiment model (Roberta for Reviews)...")
