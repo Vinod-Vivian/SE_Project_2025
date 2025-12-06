@@ -49,7 +49,7 @@
                     </div>
                 </div>
                 <div class="card">
-                    <div class="title">Active Products</div>
+                    <div class="title">Number of Complaints/Feedback per Mode</div>
                     <div class="content">
                         <ul v-for="(product, index) in activeProductsSorted" :key="index">
                             <li>{{ product }} (<b><em>{{ activeProducts[product] }} feedbacks</em></b>)</li>
