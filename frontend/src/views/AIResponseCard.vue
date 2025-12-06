@@ -123,6 +123,7 @@ export default {
   },
   methods: {
     async generateResponse() {
+      const token = localStorage.getItem("authToken");
       this.loading = true;
       try {
         const res = await fetch(
@@ -130,6 +131,7 @@ export default {
           {
             method: "POST",
             headers: {
+              "Authorization": `Bearer ${token}`,
               "Content-Type": "application/json"
             },
             body:JSON.stringify({

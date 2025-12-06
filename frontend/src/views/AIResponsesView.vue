@@ -75,12 +75,17 @@ export default {
       this.$router.push({ name: section });
     },
     async fetchFeedbacks() {
+      const token = localStorage.getItem('authToken');
       this.loading = true;
       try {
         const res = await fetch(
           `http://localhost:5000/api/feedback/list`,
           {
-            method: "GET"
+            method: "GET",
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
           }
         )
 

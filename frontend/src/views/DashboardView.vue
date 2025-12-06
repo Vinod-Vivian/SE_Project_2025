@@ -113,10 +113,19 @@ export default {
       URL.revokeObjectURL(url);
     },
     async fetchPieChartData() {
+      const token = localStorage.getItem("authToken");
       this.loadingPie = true;
       this.errorPie = null;
       try {
-        const response = await fetch('http://localhost:5000/api/dashboard/pie');
+        const response = await fetch(
+          'http://localhost:5000/api/dashboard/pie',{
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            }
+          }
+        );
         if (!response.ok) throw new Error('Failed to fetch pie chart data');
         const data = await response.json();
 
@@ -155,10 +164,18 @@ export default {
       }
     },
     async fetchEmergencyIssues() {
+      const token = localStorage.getItem("authToken");
       this.loadingEmerg = true;
       this.errorEmerg = null;
       try {
-        const response = await fetch('http://localhost:5000/api/dashboard/emergencyissues');
+        const response = await fetch(
+          'http://localhost:5000/api/dashboard/emergencyissues', {
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            }
+          });
         if (!response.ok) throw new Error('Failed to fetch emergency issues');
         const data = await response.json();
         this.emergencyIssues = data;

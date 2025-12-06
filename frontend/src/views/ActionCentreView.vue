@@ -66,12 +66,14 @@ export default {
       this.$router.push({ name: section });
     },
     async fetchIssues() {
+      const token = localStorage.getItem("authToken");
       this.loading = true;
       try {
         const res = await fetch(
           `http://localhost:5000/api/action_center`,
           {
             headers: {
+              "Authorization": `Bearer ${token}`,
               "Content-Type": "application/json"
             },
             method: "POST",

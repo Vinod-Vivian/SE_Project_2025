@@ -158,11 +158,13 @@ export default {
             this.dateTo = today.toISOString().slice(0, 10);
         },
         async getMetrics() {
+            const token = localStorage.getItem("authToken");
             this.loading = true;
             const res = await fetch(
                 `http://localhost:5000/api/datequery`,
                 {
                     headers: {
+                        "Authorization": `Bearer ${token}`,
                         "Content-Type": "application/json"
                     },
                     method: "POST",

@@ -155,9 +155,18 @@ export default {
   },
   methods: {
     async fetchFeedbackData() {
+      const token = localStorage.getItem('authToken');
       this.isFeedbackLoading = true;
       try {
-        const response = await fetch("http://localhost:5000/api/feedback/list");
+        const response = await fetch(
+          "http://localhost:5000/api/feedback/list", {
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            }
+          }
+        );
         const data = await response.json();
         // Map API fields to local structure and auto-generate IDs
         this.feedbackData = data.map((item, index) => ({
@@ -197,13 +206,15 @@ export default {
       return "";
     },
     async fetchAISuggestion(feedback, id) {
+      const token = localStorage.getItem("authToken");
       this.isAILoading = true;
       this.currentSuggestion = "";
       try {
         const response = await fetch("http://localhost:5000/api/recommender", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
           },
           body: JSON.stringify({ review_text: feedback }),
         });
