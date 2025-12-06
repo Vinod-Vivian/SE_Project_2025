@@ -1,4 +1,5 @@
 <script>
+import { notificationStore } from '@/notificationStore';
 import AIResponseCard from './AIResponseCard.vue';
 
 export default {
@@ -6,9 +7,13 @@ export default {
   components: {
     AIResponseCard
   },
+  setup() {
+    const pendingStore = notificationStore();
+    return { pendingStore };
+  },
   data() {
     return {
-      notifications: 3, // dummy notification count
+      notifications: 0,
       feedbacks: [],
       categorySelected: "All",
       sentimentSelected: "All",
@@ -64,7 +69,7 @@ export default {
       this.$router.push('/');
     },
     viewNotifications() {
-      alert('View notifications clicked (dummy)');
+      this.$router.push('/feedback');
     },
     navigate(section) {
       this.$router.push({ name: section });
@@ -107,7 +112,7 @@ export default {
       <div class="top-bar-right">
         <button @click="logout" class="logout-btn">Logout</button>
         <div class="notification-bell" @click="viewNotifications">
-          🔔 <span v-if="notifications > 0" class="badge">{{ notifications }}</span>
+          🔔 <span class="badge">{{pendingStore.pendingCount }}</span>
         </div>
       </div>
     </header>
@@ -191,7 +196,7 @@ export default {
           <button class="action-btn btn-grey" @click="resetFilter">Reset Filters</button>
         </div> -->
 
-        <div class="filter-panel">
+        <div v-if="!loading" class="filter-panel">
           <div class="filter-header">
             <h3 class="panel-title">Filter Feedbacks</h3>
             <button @click="resetFilter" class="btn-reset">Reset</button>

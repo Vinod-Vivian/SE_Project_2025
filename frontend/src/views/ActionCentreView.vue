@@ -1,9 +1,15 @@
 <script>
+import { notificationStore } from '@/notificationStore';
+
 export default {
   name: 'ActionCentreView',
+  setup() {
+    const pendingStore = notificationStore();
+    return { pendingStore };
+  },
   data() {
     return {
-      notifications: 3, // dummy notification count
+      notifications: 0,
       loading: false,
       selectedBranch: "Delhi",
       selectedMode: "app",
@@ -54,7 +60,7 @@ export default {
       this.$router.push('/');
     },
     viewNotifications() {
-      alert('View notifications clicked (dummy)');
+      this.$router.push('/feedback');
     },
     navigate(section) {
       this.$router.push({ name: section });
@@ -103,7 +109,7 @@ export default {
       <div class="top-bar-right">
         <button @click="logout" class="logout-btn">Logout</button>
         <div class="notification-bell" @click="viewNotifications">
-          🔔 <span v-if="notifications > 0" class="badge">{{ notifications }}</span>
+          🔔 <span class="badge">{{ pendingStore.pendingCount }}</span>
         </div>
       </div>
     </header>

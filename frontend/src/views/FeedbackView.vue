@@ -6,7 +6,7 @@
       <div class="top-bar-right">
         <button @click="logout" class="logout-btn">Logout</button>
         <div class="notification-bell" @click="viewNotifications">
-          🔔 <span v-if="notifications > 0" class="badge">{{ notifications }}</span>
+          🔔 <span class="badge">{{ pendingStore.pendingCount }}</span>
         </div>
       </div>
     </header>
@@ -109,11 +109,17 @@
 </template>
 
 <script>
+import { notificationStore } from '@/notificationStore';
+
 export default {
   name: "FeedbackView",
+  setup() {
+    const pendingStore = notificationStore();
+    return { pendingStore };
+  },
   data() {
     return {
-      notifications: 3,
+      notifications: 0,
       feedbackData: [],
       selectedCategory: "",
       selectedSentiment: "",
@@ -179,7 +185,7 @@ export default {
       this.$router.push("/");
     },
     viewNotifications() {
-      alert("Notifications are displayed here");
+      this.$router.push('/feedback');
     },
     navigate(section) {
       this.$router.push({ name: section });

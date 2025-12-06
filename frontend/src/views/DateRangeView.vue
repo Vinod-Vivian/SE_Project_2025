@@ -1,4 +1,5 @@
 <script>
+import { notificationStore } from '@/notificationStore';
 import MetricCard from './MetricCard.vue';
 
 export default {
@@ -6,9 +7,13 @@ export default {
   components: {
     MetricCard
   },
+  setup() {
+    const pendingStore = notificationStore();
+    return { pendingStore };
+  },
   data() {
     return {
-      notifications: 3
+      notifications: 0
     };
   },
   methods: {
@@ -18,7 +23,7 @@ export default {
       this.$router.push('/');
     },
     viewNotifications() {
-      alert('View notifications clicked (dummy)');
+      this.$router.push('/feedback');
     },
     navigate(section) {
       this.$router.push({ name: section });
@@ -35,7 +40,7 @@ export default {
       <div class="top-bar-right">
         <button @click="logout" class="logout-btn">Logout</button>
         <div class="notification-bell" @click="viewNotifications">
-          🔔 <span v-if="notifications > 0" class="badge">{{ notifications }}</span>
+          🔔 <span class="badge">{{ pendingStore.pendingCount }}</span>
         </div>
       </div>
     </header>
