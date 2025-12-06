@@ -62,7 +62,7 @@
           <table class="feedback-table" v-if="!isFeedbackLoading">
             <thead>
               <tr>
-                <th>ID</th>
+                <th>TicketID</th>
                 <th>Category</th>
                 <th>Sentiment</th>
                 <th>Date</th>
@@ -79,14 +79,13 @@
                   <a
                     href="#"
                     class="id-box"
-                    @click.prevent="fetchAISuggestion(item.Feedback, item.ID)"
-                    >{{ item.ID }}</a
-                  >
+                    @click.prevent="fetchAISuggestion(item.Review_Text, item.TicketID)"
+                  >{{ item.TicketID }}</a>
                 </td>
                 <td>{{ item.Category }}</td>
                 <td>{{ formatSentiment(item.Sentiment) }}</td>
-                <td>{{ formatDate(item.Date) }}</td>
-                <td class="feedback-text">{{ item.Feedback }}</td>
+                <td>{{ formatDate(item.Timestamp) }}</td>
+                <td class="feedback-text">{{ item.Review_Text }}</td>
               </tr>
             </tbody>
           </table>
@@ -96,7 +95,7 @@
             No feedback found for selected filters.
           </div>
         </div>
-        <h3 class="ai-insight-header">Click on the ID to generate AI insights</h3>
+        <h3 class="ai-insight-header">Click on the TicketID to generate AI insights</h3>
 
         <div class="ai-suggestion-box">
           <p v-if="isAILoading" class="loading-text">Loading AI insights...</p>
@@ -142,7 +141,7 @@ export default {
           ? item.Sentiment === this.selectedSentiment
           : true;
 
-        const date = new Date(item.Date);
+        const date = new Date(item.Timestamp);
         const from = this.dateFrom ? new Date(this.dateFrom) : null;
         const to = this.dateTo ? new Date(this.dateTo) : null;
 
@@ -168,14 +167,8 @@ export default {
           }
         );
         const data = await response.json();
-        // Map API fields to local structure and auto-generate IDs
-        this.feedbackData = data.map((item, index) => ({
-          ID: index + 1,
-          Category: item.Category,
-          Sentiment: item.Sentiment,
-          Date: item.Timestamp,
-          Feedback: item.Review_Text,
-        }));
+        // Use API data directly - no mapping needed since structure matches
+        this.feedbackData = data;
         this.populateCategories();
       } catch (error) {
         console.error("Failed to load feedback data:", error);
@@ -205,7 +198,7 @@ export default {
       if (sentiment === "Neutral") return "neutral-row";
       return "";
     },
-    async fetchAISuggestion(feedback, id) {
+    async fetchAISuggestion(reviewText, ticketID) {
       const token = localStorage.getItem("authToken");
       this.isAILoading = true;
       this.currentSuggestion = "";
@@ -216,14 +209,14 @@ export default {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ review_text: feedback }),
+          body: JSON.stringify({ review_text: reviewText }),
         });
         const data = await response.json();
-        // Display Empathy_Message with the ID prefix
-        this.currentSuggestion = `ID${id} : ${data.Empathy_Message}`;
+        // Display Recommended Action with the TicketID prefix
+        this.currentSuggestion = `${ticketID} : ${data.Recommended_Action}`;
       } catch (error) {
         console.error("Failed to fetch AI suggestion:", error);
-        this.currentSuggestion = `ID${id} : Error fetching AI insights.`;
+        this.currentSuggestion = `${ticketID} : Error fetching AI insights.`;
       } finally {
         this.isAILoading = false;
       }
@@ -246,7 +239,7 @@ export default {
 </script>
 
 <style scoped>
-/* Keep existing styles as is */
+/* Existing styles remain unchanged */
 .app-container {
   font-family: Arial, sans-serif;
   display: flex;
@@ -449,7 +442,6 @@ a {
   user-select: none;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
-
 .id-box:hover {
   background-color: #007bff;
   color: white;
