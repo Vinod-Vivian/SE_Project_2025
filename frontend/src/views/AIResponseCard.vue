@@ -147,10 +147,9 @@ export default {
       }
       this.loading = false;
     },
-    approve() {
+    async approve() {
       // To be modified
       const ticketID = this.feedback.TicketID;
-      const comms_email = this.feedback.CommunicationEmail;
       const closedBy = localStorage.getItem("userIdentifier");
       const approvedResponse = this.aiResponse;
       this.aiResponse = null;
@@ -158,11 +157,31 @@ export default {
 
       const body = JSON.stringify({
         "ticketID": ticketID,
-        "email": comms_email,
         "closedBy": closedBy,
         "response": approvedResponse
       })
-      alert(`Ready to send body: ${body}`);
+      
+      const token = localStorage.getItem("authToken");
+
+      const res = await fetch(
+        `http://localhost:5000/api/mail/response`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": 'application/json'
+          },
+          body: body
+        }
+      )
+
+      const data = await res.json();
+
+      if (data.message === "success") {
+        alert("Response successfully sent!")
+        this.$emit('refresh');
+      } else {
+        alert("Message not sent due to backend issues! Contact IT.");
+      }
     },
     edit(){
       this.editableText = this.aiResponse;

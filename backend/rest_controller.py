@@ -194,6 +194,40 @@ def action_center():
         return page_6_action_center.analyze_branch_mode(str(data.get("branch", "")), str(data.get("mode", "")))
     except Exception as e: return jsonify({"error": str(e)}), 500
 
+@app.route('/api/mail/response', methods=["POST"])
+def send_response():
+    try:
+        data = request.get_json(force=True)
+        for feedback in APP_CACHE["feedback_table"]:
+            if feedback["TicketID"] == data["ticketID"]:
+                # Get the comm email
+                sendee_email = feedback["CommunicationEmail"]
+                # get the response text 
+                responseText = data["response"]
+                # Send email
+                msg = Message(
+                    subject=f"Bank Response on Feedback",
+                    recipients=[sendee_email],
+                    body=responseText,
+                    sender=app.config['MAIL_DEFAULT_SENDER']
+                )
+
+                try:
+                    with app.app_context():
+                        mail.send(msg)
+                    
+                except Exception as e:
+                    return jsonify({"status": "error", "error": str(e)}), 500
+                
+                # Update resolve status
+                feedback["ResolveStatus"] = True
+                # Update closeBy
+                feedback["ClosedBy"] = data["closedBy"]
+
+                return jsonify({"message": "success"})
+
+    except Exception as e: return jsonify({"error": str(e)}), 500
+
 @app.route('/api/mail/<department>/<int:review_id>')
 def send_review_notification(department, review_id):
     msg = Message(

@@ -369,10 +369,10 @@ export default {
         </div>
 
         <div v-if="filteredFeedbacks.length > 0" class="feedback-container">
-          <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" />
+          <AIResponseCard v-for="(item, index) in filteredFeedbacks" :key="index" :feedback="item" @refresh="fetchFeedbacks" />
         </div>
 
-        <div v-else class="feedback-container">
+        <div v-if="filteredFeedbacks.length == 0 && !loading" class="feedback-container">
           <label style="color: grey;">No Feebacks/Complaints found</label>
         </div>
       </div>
