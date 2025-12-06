@@ -134,6 +134,9 @@ export default {
   computed: {
     filteredFeedback() {
       return this.feedbackData.filter((item) => {
+        // Only show unresolved feedback (ResolveStatus === false)
+        if (item.ResolveStatus === true) return false;
+
         const matchCategory = this.selectedCategory
           ? item.Category === this.selectedCategory
           : true;
@@ -177,8 +180,9 @@ export default {
       }
     },
     populateCategories() {
-      // Extract distinct categories from feedback data for filter dropdown
-      const uniqueCats = new Set(this.feedbackData.map((item) => item.Category));
+      // Extract distinct categories from UNRESOLVED feedback data only for filter dropdown
+      const unresolvedFeedback = this.feedbackData.filter(item => item.ResolveStatus === false);
+      const uniqueCats = new Set(unresolvedFeedback.map((item) => item.Category));
       this.categories = Array.from(uniqueCats);
     },
     logout() {
@@ -433,12 +437,12 @@ a {
   display: inline-block;
   padding: 6px 10px;
   border: 1px solid #007bff;
-  border-radius: 4px; /* square with slightly rounded corners */
+  border-radius: 4px;
   color: #007bff;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
-  min-width: 20px; /* make it more square */
+  min-width: 20px;
   user-select: none;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -449,9 +453,9 @@ a {
 .ai-insight-header {
   font-size: 1.1rem;
   font-weight: 600;
-  margin: 12px 0 6px 0; /* margin adjusted for spacing */
+  margin: 12px 0 6px 0;
   color: #333;
-  position: static; /* remove sticky */
+  position: static;
   background: transparent;
   border-bottom: none;
 }
