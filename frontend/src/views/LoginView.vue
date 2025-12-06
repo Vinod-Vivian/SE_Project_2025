@@ -34,6 +34,7 @@ export default {
           return;
         }
 
+        localStorage.setItem('userIdentifier', this.userIdentifier);
         localStorage.setItem('authToken', token);
         localStorage.setItem('userRole', role);
 
