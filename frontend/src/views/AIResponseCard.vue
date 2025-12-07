@@ -135,6 +135,7 @@ export default {
               "Content-Type": "application/json"
             },
             body:JSON.stringify({
+              "ticketID": this.feedback.TicketID,
               "review_text": this.feedback.Review_Text
             })
           }
