@@ -80,3 +80,77 @@ analyst2_user = {
 - Feature 6: Summary of feedbacks (Weekly, Monthly and Yearly)
     - Feedback volume, Top 3 complaints, Active branches and complaints per mode (App/Branch)
     - Graphical representation of its variation over the selected period
+
+### Project Structure
+.
+├── README.md
+├── backend
+│   ├── .env
+│   ├── .gitignore
+│   ├── .pytest_cache
+│   │   ├── .gitignore
+│   │   ├── CACHEDIR.TAG
+│   │   ├── README.md
+│   │   └── v
+│   ├── Banking_App_Reviews_Full.docx
+│   ├── ai_insights.json
+│   ├── banking_app_reviews_sentiment.csv
+│   ├── customer_metrics.json
+│   ├── feedback_issues_full.json
+│   ├── feedback_summaries.json
+│   ├── page_0_sentiment_analysis_ml.py
+│   ├── page_2_emergency_issues_ml.py
+│   ├── page_2_metrics_generator.py
+│   ├── page_2_sentiment_summary_table_to_json.py
+│   ├── page_3_feedback_list_table.py
+│   ├── page_4_recommender.py
+│   ├── page_5_date_range_query.py
+│   ├── page_6_action_center.py
+│   ├── requirements.txt
+│   ├── rest_controller.py
+│   ├── sentiment_summary.json
+│   ├── temporal_feedback_summary.json
+│   ├── test_api_actioncenter.py
+│   ├── test_api_feedbacks.py
+│   ├── test_api_login.py
+│   ├── test_api_metrics.py
+│   ├── test_api_pie.py
+│   ├── test_api_recommender.py
+│   ├── top_emergency_issues.json
+│   ├── util.py
+│   └── virenv_back
+│       ├── Include
+│       ├── Lib
+│       ├── Scripts
+│       ├── pyvenv.cfg
+│       └── share
+├── frontend
+│   ├── .editorconfig
+│   ├── .gitattributes
+│   ├── .gitignore
+│   ├── .prettierrc.json
+│   ├── README.md
+│   ├── cypress
+│   │   ├── e2e
+│   │   ├── fixtures
+│   │   ├── jsconfig.json
+│   │   └── support
+│   ├── cypress.config.js
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── jsconfig.json
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public
+│   │   └── favicon.ico
+│   ├── src
+│   │   ├── App.vue
+│   │   ├── assets
+│   │   ├── components
+│   │   ├── main.js
+│   │   ├── notificationStore.js
+│   │   ├── router
+│   │   └── views
+│   ├── vite.config.js
+│   └── vitest.config.js
+└── project-structure.json
