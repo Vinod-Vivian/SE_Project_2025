@@ -36,7 +36,7 @@ admin_user = {
 analyst1_user = {
     'userIdentifier': 'analyst1@insightify.com',
     'password_hash': generate_password_hash('analyst@123'),
-    'role': 'analyst'
+    'role': 'admin'
 }
 
 analyst2_user = {

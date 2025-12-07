@@ -228,9 +228,6 @@ export default {
       <div class="app-name">Insightify Analyst</div>
       <div class="top-bar-right">
         <button @click="logout" class="logout-btn">Logout</button>
-        <div class="notification-bell" @click="viewNotifications">
-          🔔 <span class="badge">{{ pendingStore.pendingCount }}</span>
-        </div>
       </div>
     </header>
 
