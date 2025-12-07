@@ -1,5 +1,6 @@
 <script>
 import { notificationStore } from '@/notificationStore';
+import { marked } from 'marked';
 
 export default {
   name: 'ActionCentreView',
@@ -11,43 +12,30 @@ export default {
     return {
       notifications: 0,
       loading: false,
-      selectedBranch: "Delhi",
-      selectedMode: "app",
-      branchOptions: [
-        {
-          label: "Delhi",
-          value: "Delhi"
-        },
-        {
-          label: "Mumbai/Bombay",
-          value: "Bombay"
-        },
-        {
-          label: "Bangalore",
-          value: "Bangalore"
-        },
-        {
-          label: "Chennai/Madras",
-          value: "Madras"
-        }
-      ],
-      modeOptions: [
-        {
-          label: "app",
-          value: "app"
-        },
-        {
-          label: "branch",
-          value: "branch"
-        },
-      ],
+      selectedDepartment: "",
       noDataFound: false,
-      issues: []
+      departmentDistribution: null,
+      ticketsToBeRouted: [],
+      feedbackSummaries: null
     };
   },
   computed: {
     submitDisabled() {
       return this.loading;
+    },
+    groupedByIntent() {
+      if (this.selectedDepartment !== "") {
+        return this.ticketsToBeRouted
+          .filter(item => item.Department === this.selectedDepartment)
+          .reduce((acc, item) => {
+            if (!acc[item.Intent]) {
+              acc[item.Intent] = [];
+            }
+
+            acc[item.Intent].push(item.Review);
+            return acc;
+          }, {});
+      }
     }
   },
   created() {
@@ -65,33 +53,40 @@ export default {
     navigate(section) {
       this.$router.push({ name: section });
     },
+    renderSummary(summary) {
+      return marked(summary || "");
+    },
+    routeToDepartment() {
+      const token = localStorage.getItem("authToken");
+    },
     async fetchIssues() {
       const token = localStorage.getItem("authToken");
       this.loading = true;
       try {
         const res = await fetch(
-          `http://localhost:5000/api/action_center`,
+          `http://localhost:5000/api/action_center/routing`,
           {
             headers: {
               "Authorization": `Bearer ${token}`,
               "Content-Type": "application/json"
             },
-            method: "POST",
-            body: JSON.stringify({
-              branch: this.selectedBranch,
-              mode: this.selectedMode
-            })
+            method: "GET"
           }
         )
 
         const data = await res.json();
+        console.log("fetched data");
+        console.log(data);
         this.loading = false;
         if (data.message) {
           this.noDataFound = true;
           return;
         }
         
-        this.issues = data.sort((a, b) => b.Count - a.Count);
+        this.departmentDistribution = data.Department_Distribution;
+        this.ticketsToBeRouted = data.Tickets_to_be_routed;
+        this.feedbackSummaries = data.Feedback_Summaries;
+        console.log(this.feedbackSummaries);
       }
       catch(e) {
         console.log("Error in fetching issues. Traceback printed below...");
@@ -132,49 +127,36 @@ export default {
       <!-- Action Centre Content -->
       <div class="content-area">
         <div class="action-centre">
-          <!-- Form -->
-           <div class="form-container">
-              <form @submit.prevent="fetchIssues" class="form">
-                  <label class="form-label">
-                      <b>Select Branch  </b>
-                      <select v-model="selectedBranch">
-                        <option disabled value="">Select Branch</option>
-                        <option v-for="branch in branchOptions"
-                                :key="branch.value"
-                                :value="branch.value">
-                          {{ branch.label }}
-                        </option>
-                      </select>
-                  </label>
-                  <label class="form-label">
-                      <b>Select Mode  </b>
-                      <select v-model="selectedMode">
-                        <option disabled value="">Select Mode</option>
-                        <option v-for="mode in modeOptions"
-                                :key="mode.value"
-                                :value="mode.value">
-                          {{ mode.label }}
-                        </option>
-                      </select>
-                  </label>
-                  <button class="action-btn btn-blue" type="submit" :disabled="submitDisabled">
-                      {{ loading ? "Loading..." : "Fetch Issues" }}
-                  </button>
-              </form>
+          <div v-if="!this.loading" class="action-bar">
+            <div class="form-container">
+              <label for="dept-select">Select Department</label>
+              <div class="select-wrapper">
+                <select id="dept-select" v-model="selectedDepartment">
+                  <option disabled value="">Select a Department</option>
+                  <option v-for="(freq, department) in this.departmentDistribution"
+                          :key="department"
+                          :value="department">
+                    {{ department }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <button @click="routeToDepartment" class="action-btn">
+              Route to Department
+            </button>
           </div>
+          <!-- Form -->
+          
           <!-- Issue Cards -->
-          <div v-if="this.loading"><b>Loading Issues for branch "{{ selectedBranch }}" and mode "{{ selectedMode }}"...</b></div>
+          <div v-if="this.loading"><b>Loading feedbacks for departments...</b></div>
           <div v-else-if="!this.loading && !this.noDataFound" class="cards-grid">
-            <div v-for="(issue, index) in issues" :key="index" class="issue-card">
-              <h3>{{ issue.Category }} <b>({{ issue.Count }})</b></h3>
-              <ul>
-                <li v-for="(example, i) in issue.Examples" :key="i">
-                  {{ example }}
-                </li>
-              </ul>
+            <div v-for="(intentData, intent) in this.feedbackSummaries[this.selectedDepartment]" :key="intent" class="issue-card">
+              <h3>{{ intent }}</h3>
+              <p v-html="renderSummary(intentData.summary)" class="summary-text"></p>
             </div>
           </div>
-          <div v-else><b>No Issues found for branch "{{ selectedBranch }}" and mode "{{ selectedMode }}".</b></div>
+          <div v-else><b>No feedbacks found for "{{ selectedDepartment }}".</b></div>
         </div>
       </div>
     </div>
@@ -308,25 +290,95 @@ export default {
   line-height: 1.4;
 }
 
-.form-container {
-    display: flex;
-    justify-content: space-around;
-    margin: 20px 0;
+.action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 10px 0;
+  max-width: 100%;
 }
 
-.form-label {
-    margin-right: 20px;
+.form-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding-top: 20px;
+}
+
+.form-container label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+  margin-right: 20px;
+}
+
+.form-container .select-wrapper {
+  position: relative;
+  min-width: 250px;
+}
+
+.form-container select {
+  width: 100%;
+  appearance: none;
+  background-color: white;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+  padding: 12px 40px 12px 16px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #444;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: all 0.2s ease;
+}
+
+.form-container select:hover {
+  border-color: #b0b8c1;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+}
+
+.form-container select:focus {
+  outline: none;
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+}
+
+.form-container .select-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #666;
+  pointer-events: none;
+  transition: transform 0.2s;
 }
 
 .action-btn {
-  margin: 0 2px;
+  background-color: #4a90e2;
   color: white;
   border: none;
-  padding: 10px 14px;
-  cursor: pointer;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 0.95rem;
   font-weight: 600;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(74, 144, 226, 0.3);
+  transition: background 0.2s transform 0.1s;
+  white-space: nowrap;
+}
+
+.action-btn:hover {
+  background-color: #357abd;
+  transform: translateY(-1px);
 }
 
 .btn-blue {
@@ -336,5 +388,9 @@ export default {
 .btn-blue:hover {
   transform: scale(0.99);
   background-color: #0056b3;
+}
+
+.summary-text {
+  white-space: pre-line;
 }
 </style>

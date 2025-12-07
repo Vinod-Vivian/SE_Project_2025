@@ -1,12 +1,93 @@
+import os
+import sys
 import json
+from dotenv import load_dotenv
+import requests
 import pandas as pd
 from flask import jsonify, has_app_context
 from util import debug
+
+load_dotenv()
 
 # Global Cache for Models
 bart_classifier = None
 
 # ---------- PART 1: THE ROUTING SYSTEM ----
+def summarize_feedback(feedback_list, dept_name, intent):
+
+    GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemma-3-27b-it:generateContent"
+
+    headers = {
+        "x-goog-api-key": os.getenv("GEMINI_API_KEY"),
+        "Content-Type": "application/json"
+    }
+
+    text_block = "\n".join(f"- {item}" for item in feedback_list)
+
+    prompt = (
+        "Summarize the following bank customer feedbacks."
+        f"They are of concern to the department: {dept_name} and have the intent: {intent}"
+        "Identify common themes and recommended actions(if any)."
+        "Keep output limited to 100 words (150 words max.).\n\n"
+        f"{text_block}"
+    )
+
+    payload = {
+        "contents": [
+            {"parts": [{"text": prompt}]}
+        ]
+    }
+
+    response = requests.post(GEMINI_URL, headers=headers, json=payload)
+    response.raise_for_status()
+
+    data = response.json()
+
+    try:
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+    except:
+        sys.exit(1)
+
+def generate_feedback_summaries(feedback_data):
+    # Create dictionary
+    feedback_dictionary= {}
+    for fb in feedback_data:
+        dept = fb["Department"]
+        intent = fb["Intent"]
+        tid = fb["TID"]
+        review = fb["Review"]
+
+        if dept not in feedback_dictionary:
+            feedback_dictionary[dept] = {}
+        
+        if intent not in feedback_dictionary[dept]:
+            feedback_dictionary[dept][intent] = {
+                "TID": [],
+                "reviews": [],
+                "summary": None
+            }
+        
+        feedback_dictionary[dept][intent]["TID"].append(tid)
+        feedback_dictionary[dept][intent]["reviews"].append(review)
+    
+    print("Generating feedback summaries...")
+    for dept, intents in feedback_dictionary.items():
+        for intent, intent_data in intents.items():
+
+            feedbacks = intent_data["reviews"]
+
+            if feedbacks:
+                summary = summarize_feedback(
+                    feedback_list=feedbacks,
+                    dept_name=dept,
+                    intent=intent
+                )
+
+                feedback_dictionary[dept][intent]["summary"] = summary
+    
+    return feedback_dictionary
+
+
 def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     global bart_classifier
     
@@ -18,6 +99,7 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     # 1. Load Data
     try:
         df = pd.read_csv(data_path)
+        df = df[df["ResolveStatus"] == False]
     except:
         return {"error": "CSV not found"}
 
@@ -56,19 +138,25 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
         
         dept_counts[top_dept] += 1
         
-        if i < 20:
-            routed_data.append({
-                "Review": text[:100] + "...",
-                "Department": top_dept,
-                "Intent": top_intent
-            })
+        routed_data.append({
+            "TID": df["TicketID"].iloc[i],
+            "Review": text,
+            "Department": top_dept,
+            "Intent": top_intent
+        })
+
+    feedback_summaries = generate_feedback_summaries(routed_data)
 
     result = {
         "Department_Distribution": dept_counts,
-        "Recent_Routed_Tickets": routed_data
-    }
+        "Tickets_to_be_routed": routed_data,
+        "Feedback_Summaries": feedback_summaries
+    }    
 
     debug("✅ Routing Complete.")
+
+    with open("feedback_summaries.json", "w", encoding="utf-8") as f:
+        json.dump(feedback_summaries, f, indent=4, ensure_ascii=False)
     
     if has_app_context():
         return jsonify(result)
