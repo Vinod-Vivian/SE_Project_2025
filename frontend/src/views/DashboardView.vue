@@ -1,6 +1,7 @@
 <script>
 import PieChart from '@/components/PieChart.vue';
 import BarChart from '@/components/BarChart.vue';
+import DepartmentBarChart from '@/components/DepartmentBarChart.vue';
 import { notificationStore } from '@/notificationStore';
 
 export default {
@@ -14,13 +15,16 @@ export default {
       notifications: 0,
       pieChartData: null,
       metricsData: null,
+      departmentData: null,
       emergencyIssues: [],
       categoryOverview: [],
       loadingPie: false,
       loadingBar: false,
+      loadingDept: false,
       loadingEmerg: false,
       errorPie: null,
       errorBar: null,
+      errorDept: null,
       errorEmerg: null,
       showModal: false,
       modalExamples: [],
@@ -30,6 +34,7 @@ export default {
   components: {
     PieChart,
     BarChart,
+    DepartmentBarChart,
   },
   computed: {
     limitedEmergencyIssues() {
@@ -82,6 +87,7 @@ export default {
       };
 
       replaceCanvasWithImage('.pie-chart-container canvas', '.pie-chart-container');
+      replaceCanvasWithImage('.dept-chart-container canvas', '.dept-chart-container');
       replaceCanvasWithImage('.bar-chart-container canvas', '.bar-chart-container');
 
       const htmlContent = `
@@ -92,7 +98,7 @@ export default {
               body { font-family: Arial, sans-serif; margin: 20px; }
               h2, h3 { color: #007bff; }
               ul { padding-left: 20px; list-style-type: disc;}
-              .bar-chart-wrapper, .pie-chart-container img {
+              .bar-chart-wrapper, .pie-chart-container img, .dept-chart-container img {
                 max-width: 100%;
                 height: auto !important;
               }
@@ -140,6 +146,39 @@ export default {
         this.errorPie = err.message;
       } finally {
         this.loadingPie = false;
+      }
+    },
+    async fetchDepartmentData() {
+      const token = localStorage.getItem("authToken");
+      this.loadingDept = true;
+      this.errorDept = null;
+      try {
+        const response = await fetch(
+          'http://127.0.0.1:5000/api/action_center/routing',{
+            method: "GET",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            }
+          }
+        );
+        if (!response.ok) throw new Error('Failed to fetch department data');
+        const data = await response.json();
+
+        this.departmentData = {
+          labels: Object.keys(data.Department_Distribution),
+          datasets: [{
+            label: 'Department Distribution',
+            data: Object.values(data.Department_Distribution),
+            backgroundColor: [
+              '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+            ]
+          }]
+        };
+      } catch (err) {
+        this.errorDept = err.message;
+      } finally {
+        this.loadingDept = false;
       }
     },
     async fetchMetricsData() {
@@ -204,6 +243,7 @@ export default {
   },
   mounted() {
     this.fetchPieChartData();
+    this.fetchDepartmentData();
     this.fetchMetricsData();
     this.fetchEmergencyIssues();
   }
@@ -240,11 +280,21 @@ export default {
       <div class="content-area">
         <!-- Left half -->
         <section class="left-half">
-          <div class="pie-chart-container">
-            <h2>Overall Feedback</h2>
-            <div v-if="loadingPie">Loading pie chart data...</div>
-            <div v-else-if="errorPie" class="error-message">{{ errorPie }}</div>
-            <PieChart v-else-if="pieChartData" :data="pieChartData" />
+          <!-- Charts Row -->
+          <div class="charts-row">
+            <div class="pie-chart-container">
+              <h2>Overall Feedback</h2>
+              <div v-if="loadingPie">Loading pie chart data...</div>
+              <div v-else-if="errorPie" class="error-message">{{ errorPie }}</div>
+              <PieChart v-else-if="pieChartData" :data="pieChartData" />
+            </div>
+
+            <div class="dept-chart-container">
+              <h2>Department Distribution</h2>
+              <div v-if="loadingDept">Loading department data...</div>
+              <div v-else-if="errorDept" class="error-message">{{ errorDept }}</div>
+              <DepartmentBarChart v-else-if="departmentData" :data="departmentData" />
+            </div>
           </div>
 
           <div class="category-overview">
@@ -403,17 +453,27 @@ export default {
   flex-direction: column;
   justify-content: space-between;
 }
-.pie-chart-container {
+
+.charts-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.pie-chart-container, .dept-chart-container {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-bottom: 0px;
 }
-.pie-chart-container > .chart-container {
+
+.pie-chart-container > .chart-container,
+.dept-chart-container > .chart-container {
   align-self: center;
-  width: 350px;
+  width: 100%;
   height: 250px;
 }
+
 .category-overview {
   margin-top: 0px;
 }
