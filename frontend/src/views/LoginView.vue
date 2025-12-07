@@ -5,7 +5,7 @@ export default {
     return {
       userIdentifier: '',
       password: '',
-      showITSupport: false // Tracks if IT support info is displayed
+      showITSupport: false
     };
   },
   methods: {
@@ -14,6 +14,7 @@ export default {
         alert('Please enter both email/employee code and password');
         return;
       }
+
       try {
         const response = await fetch('http://localhost:5000/api/auth/login', {
           method: 'POST',
@@ -23,22 +24,27 @@ export default {
             password: this.password
           })
         });
+
         if (!response.ok) {
           const err = await response.json();
           throw new Error(err.message || 'Login failed');
         }
-        const { token, role } = await response.json();
 
-        if (role !== 'admin') {
-          alert('Access denied: Admins only');
-          return;
-        }
+        const { token, role, userIdentifier } = await response.json();
 
-        localStorage.setItem('userIdentifier', this.userIdentifier);
+        // Store auth info
+        localStorage.setItem('userIdentifier', userIdentifier || this.userIdentifier);
         localStorage.setItem('authToken', token);
         localStorage.setItem('userRole', role);
 
-        this.$router.push({ name: 'dashboard' });
+        // Role-based redirect
+        if (role === 'admin') {
+          this.$router.push({ name: 'dashboard' });
+        } else if (role === 'analyst') {
+          this.$router.push({ name: 'dashboard2' });
+        } else {
+          alert('Unknown role. Contact IT support.');
+        }
       } catch (error) {
         alert(error.message);
       }

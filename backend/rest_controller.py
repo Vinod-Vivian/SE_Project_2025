@@ -26,11 +26,27 @@ app = Flask(__name__)
 CORS(app, origins=["http://localhost:5173"])
 app.config['SECRET_KEY'] = 'user_defined_flask_secret_key'
 
+# ---------- MULTIPLE USERS WITH ROLE-BASED ACCESS ----------
 admin_user = {
     'userIdentifier': 'admin@insightify.com',
     'password_hash': generate_password_hash('admin@123'),
     'role': 'admin'
 }
+
+analyst1_user = {
+    'userIdentifier': 'analyst1@insightify.com',
+    'password_hash': generate_password_hash('analyst@123'),
+    'role': 'analyst'
+}
+
+analyst2_user = {
+    'userIdentifier': 'analyst2@insightify.com',
+    'password_hash': generate_password_hash('analyst@123'),
+    'role': 'analyst'
+}
+
+# All users in one place for easy management
+USERS = [admin_user, analyst1_user, analyst2_user]
 
 # ---------- MailHog configuration ----------
 app.config['MAIL_SERVER'] = 'localhost'
@@ -82,7 +98,7 @@ def run_heavy_ai_tasks():
             for dept, count in routing_data["Department_Distribution"].items():
                 print(f"   {dept:<30} | {count}")
             print("\n")
-            
+        
     except Exception as e:
         print(f"❌ BACKGROUND ERROR: {e}")
 
@@ -128,11 +144,30 @@ def login():
     data = request.get_json()
     user_id = data.get('userIdentifier')
     password = data.get('password')
-    if not user_id or not password: return jsonify({'message': 'Missing credentials'}), 400
-    if user_id != admin_user['userIdentifier']: return jsonify({'message': 'Invalid user'}), 401
-    if not check_password_hash(admin_user['password_hash'], password): return jsonify({'message': 'Invalid password'}), 401
-    token = jwt.encode({'userIdentifier': admin_user['userIdentifier'], 'role': admin_user['role'], 'exp': datetime.datetime.now() + datetime.timedelta(hours=1)}, app.config['SECRET_KEY'], algorithm='HS256')
-    return jsonify({'token': token, 'role': admin_user['role']}), 200
+    
+    if not user_id or not password: 
+        return jsonify({'message': 'Missing credentials'}), 400
+    
+    # Find user and validate
+    user = next((u for u in USERS if u['userIdentifier'] == user_id), None)
+    if not user: 
+        return jsonify({'message': 'Invalid user'}), 401
+    
+    if not check_password_hash(user['password_hash'], password): 
+        return jsonify({'message': 'Invalid password'}), 401
+    
+    # Generate token with role
+    token = jwt.encode({
+        'userIdentifier': user['userIdentifier'], 
+        'role': user['role'], 
+        'exp': datetime.datetime.now() + datetime.timedelta(hours=1)
+    }, app.config['SECRET_KEY'], algorithm='HS256')
+    
+    return jsonify({
+        'token': token, 
+        'role': user['role'],
+        'userIdentifier': user['userIdentifier']
+    }), 200
 
 def token_required(f):
     from functools import wraps
@@ -142,8 +177,21 @@ def token_required(f):
         if not token: return jsonify({'message': 'Token missing'}), 401
         try:
             token = token.split()[1]
-            jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
-        except: return jsonify({'message': 'Invalid token'}), 401
+            decoded = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
+            request.user_role = decoded['role']  # Store role in request for endpoint checks
+        except: 
+            return jsonify({'message': 'Invalid token'}), 401
+        
+        return f(*args, **kwargs)
+    return decorated
+
+# Role-based decorators
+def analyst_required(f):
+    from functools import wraps
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if not hasattr(request, 'user_role') or request.user_role != 'analyst':
+            return jsonify({'message': 'Analyst access required'}), 403
         return f(*args, **kwargs)
     return decorated
 
@@ -152,21 +200,39 @@ def token_required(f):
 def dashboard_metrics():
     return jsonify(APP_CACHE["metrics"]) if APP_CACHE["metrics"] else jsonify({"error": "Loading..."})
 
+# Analyst-only endpoint for DashboardView2.vue
+@app.route('/api/dashboard/analyst', methods=['GET'])
+@token_required
+@analyst_required
+def dashboard_analyst():
+    """Limited dashboard data for analysts - only metrics, pie chart, emergency issues"""
+    return jsonify({
+        "metrics": APP_CACHE["metrics"] or {"error": "Loading..."},
+        "sentiment_pie": APP_CACHE["sentiment_pie"] or {"error": "Loading..."},
+        "emergency_issues": APP_CACHE["emergency_issues"] or [],
+        "routing_stats":APP_CACHE["routing_stats"] or [],
+        "feedback_table":APP_CACHE["feedback_table"]
+    })
+
 @app.route('/api/dashboard/emergencyissues', methods=['GET'])
+@token_required
 def dashboard_emergency_issues():
     # Return "Calculating" if background thread isn't done
     if APP_CACHE["emergency_issues"]: return jsonify(APP_CACHE["emergency_issues"])
     return jsonify([]), 200 # Return empty list temporarily
 
 @app.route('/api/dashboard/pie', methods=['GET'])
+@token_required
 def pie_chart():
     return jsonify(APP_CACHE["sentiment_pie"]) if APP_CACHE["sentiment_pie"] else jsonify({"error": "Loading..."})
 
 @app.route('/api/feedback/list', methods=['GET'])
+@token_required
 def feedback_list():
     return jsonify(APP_CACHE["feedback_table"]) if APP_CACHE["feedback_table"] else jsonify({"error": "Loading..."})
 
 @app.route('/api/action_center/routing', methods=['GET'])
+@token_required
 def action_center_routing():
     # Return specific status if still calculating
     if APP_CACHE["routing_stats"].get("status") == "calculating":
@@ -174,6 +240,7 @@ def action_center_routing():
     return jsonify(APP_CACHE["routing_stats"])
 
 @app.route('/api/recommender', methods=['POST'])
+@token_required
 def recommender():
     try:
         data = request.get_json(force=True)
@@ -181,6 +248,7 @@ def recommender():
     except Exception as e: return jsonify({"error": str(e)}), 500
 
 @app.route('/api/datequery', methods=['POST'])
+@token_required
 def date_query():
     try:
         data = request.get_json(force=True)
@@ -188,6 +256,7 @@ def date_query():
     except Exception as e: return jsonify({"error": str(e)}), 500
 
 @app.route('/api/action_center', methods=['POST'])
+@token_required
 def action_center():
     try:
         data = request.get_json(force=True)
@@ -229,6 +298,7 @@ def send_response():
     except Exception as e: return jsonify({"error": str(e)}), 500
 
 @app.route('/api/mail/bulk_response', methods=["POST"])
+@token_required
 def send_bulk_response():
     try:
         data = request.get_json(force=True)
@@ -306,6 +376,7 @@ if __name__ == "__main__":
     if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         initialize_fast_tasks()
         print("🚀 Flask REST API Running (Background AI Started)...")
+        print("👥 Users: admin@insightify.com (admin@123), analyst1@insightify.com (analyst@123), analyst2@insightify.com (analyst@123)")
     else:
         print("👀 Watcher Started...")
 

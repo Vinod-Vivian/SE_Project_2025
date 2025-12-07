@@ -2,3 +2,4 @@ virenv_back
 __pycache__
 *.csv
 *.json
+*.env
