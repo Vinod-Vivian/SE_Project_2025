@@ -213,7 +213,10 @@ export default {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ review_text: reviewText }),
+          body: JSON.stringify({ 
+            review_text: reviewText,
+            ticketID: ticketID
+          }),
         });
         const data = await response.json();
         // Display Recommended Action with the TicketID prefix

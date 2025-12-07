@@ -177,7 +177,7 @@ def action_center_routing():
 def recommender():
     try:
         data = request.get_json(force=True)
-        return page_4_recommender.generate_review_recommendation(data.get("review_text", "").strip())
+        return page_4_recommender.generate_review_recommendation(data.get("review_text", "").strip(), data.get("ticketID", ""))
     except Exception as e: return jsonify({"error": str(e)}), 500
 
 @app.route('/api/datequery', methods=['POST'])

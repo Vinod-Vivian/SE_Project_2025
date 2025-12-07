@@ -55,7 +55,7 @@ def generate_feedback_table(data_path="banking_app_reviews_sentiment.csv"):
 
     # ---------- STEP 5: Tabulate all reviews ----------
     table_df = df.copy()
-    table_df["Review_Text"] = table_df["Review_Text"].apply(lambda x: x[:120] + "..." if len(x) > 120 else x)
+    # table_df["Review_Text"] = table_df["Review_Text"].apply(lambda x: x[:120] + "..." if len(x) > 120 else x)
 
     debug("\n📊 Complete Feedback Table (All Sentiments):\n")
     debug(tabulate(table_df, headers="keys", tablefmt="grid", showindex=False))

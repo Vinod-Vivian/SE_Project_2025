@@ -1,8 +1,13 @@
 import json
+import sys
 import os
+import requests
+from dotenv import load_dotenv
 from transformers import pipeline
 from flask import jsonify, has_app_context
 from util import debug  
+
+load_dotenv()
 
 # ---------- STEP 1: Load The AI Models ----------
 debug("🔍 Loading Classifier (The Brain)...")
@@ -78,7 +83,25 @@ POSITIVE_MAP = {
 EMERGENCY_FILE = "top_emergency_issues.json"
 
 # ---------- STEP 3: The Logic ----------
-def generate_review_recommendation(review_text: str):
+def generate_review_recommendation(review_text: str, ticket_id: str):
+
+    CACHE_FILE = "ai_insights.json"
+
+    def load_cache():
+        if os.path.exists(CACHE_FILE):
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        return {}
+    
+    def save_cache(cache):
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=4, ensure_ascii=False)
+    
+    cache = load_cache()
+
+    if ticket_id in cache:
+        print(f"Using cached insight for {ticket_id}")
+        return cache[ticket_id]
     
     # PART A: Sentiment Check
     sentiment_labels = ["Customer Complaint", "Positive Feedback"]
@@ -136,6 +159,40 @@ def generate_review_recommendation(review_text: str):
     # PART C: The GEN-AI "Polisher"
     # We feed the PERFECT MANUAL DRAFT to the AI and ask it to make it sound nice.
     # This prevents hallucinations because the source material is right there.
+
+    # Generate RCA & Recommendation for query
+    GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemma-3-27b-it:generateContent"
+
+    headers = {
+        "x-goog-api-key": os.getenv("GEMINI_API_KEY"),
+        "Content-Type": "application/json"
+    }
+
+    text_block = review_text
+
+    prompt = (
+        "You are given a bank customer feedback/complaint."
+        "Generate a simple Root-Cause analysis and recommend actions for the feedback(if any)."
+        "The output should a plain text paragraph without any kind of markdown or formatting."
+        "Keep output limited to 100 words.\n\n"
+        f"{text_block}"
+    )
+
+    payload = {
+        "contents": [
+            {"parts": [{"text": prompt}]}
+        ]
+    }
+
+    response = requests.post(GEMINI_URL, headers=headers, json=payload)
+    response.raise_for_status()
+
+    data = response.json()
+
+    try:
+        technical_action = data["candidates"][0]["content"]["parts"][0]["text"]
+    except:
+        technical_action += " [Hybrid RCA generated]"
     
     prompt = (
         f"Rewrite this bank response to be professional, empathetic, and polite. "
@@ -160,10 +217,13 @@ def generate_review_recommendation(review_text: str):
         "Original_Review": review_text,
         "Detected_Sentiment": detected_type,
         "Detected_Intent": top_intent if detected_type == "Customer Complaint" else "Appreciation",
-        "GenAI_Model_Used": "Flan-T5-Base (Polisher Mode)",
         "Empathy_Message": final_email,
         "Recommended_Action": technical_action
     }
+
+    # Memoize 
+    cache[ticket_id] = result
+    save_cache(cache)
 
     print("\n⚡ GenAI Response Generated:")
     print(json.dumps(result, indent=4))
