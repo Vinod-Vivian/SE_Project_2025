@@ -263,21 +263,40 @@ def send_bulk_response():
 
     except Exception as e: return jsonify({"error": str(e)}), 500
 
-@app.route('/api/mail/<department>/<int:review_id>')
-def send_review_notification(department, review_id):
-    msg = Message(
-        subject=f"🚨 Review #{review_id} Needs Attention - {department.title()}",
-        recipients=[f"{department}@gmail.com"],
-        body=f"""Review {review_id} flagged as negative in {department.title()} department.
+@app.route('/api/mail/department', methods=["POST"])
+def send_review_notification():
+    data = request.get_json(force=True)
+    department_name = data.get("departmentName")
+    department_summaries = APP_CACHE["routing_stats"]["Feedback_Summaries"][department_name]
 
-Please login to dashboard and resolve it.""",
+    email_body = f"""Dear {department_name} team,\n\n\nPlease find attached the summary report from customer feedbacks.\n\n\n"""
+
+    for intent in department_summaries:
+        email_body += intent + "\n\n"
+        email_body += department_summaries[intent]["summary"] + "\n\n\n"
+    
+    email_body += "Best regard,\nFeedback Analysis Team"
+
+    department_emails = {
+        "IT Support (Crashes/Bugs)": "it_support@bank.com",
+        "Loans Dept (Rates/EMI)": "loans_support@bank.com",
+        "Customer Service (Staff/Chat)": "customer_support@bank.com",
+        "Payments & UPI (Failed Txns)": "payments@bank.com",
+        "Security (Fraud/Login)": "security@bank.com",
+        "Marketing (Rewards/UI)": "marketing@bank.com"
+    }
+
+    msg = Message(
+        subject=f"Summary report from feedbacks",
+        recipients=[department_emails[department_name]],
+        body=email_body,
         sender=app.config['MAIL_DEFAULT_SENDER']
     )
     
     try:
         with app.app_context():
             mail.send(msg)
-        return jsonify({"status": "success", "review_id": review_id, "department": department})
+        return jsonify({"status": "success"})
     except Exception as e:
         return jsonify({"status": "error", "error": str(e)}), 500
 

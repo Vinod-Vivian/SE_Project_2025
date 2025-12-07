@@ -12,6 +12,7 @@ export default {
     return {
       notifications: 0,
       loading: false,
+      disableRouter: false,
       selectedDepartment: "",
       noDataFound: false,
       departmentDistribution: null,
@@ -56,8 +57,44 @@ export default {
     renderSummary(summary) {
       return marked(summary || "");
     },
-    routeToDepartment() {
-      const token = localStorage.getItem("authToken");
+    async routeToDepartment() {
+      this.disableRouter = true;
+      if (this.selectedDepartment !== "") {
+        const token = localStorage.getItem("authToken");
+
+        try {
+          const res = await fetch(
+            `http://localhost:5000/api/mail/department`,
+            {
+              headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+              },
+              method: "POST",
+              body: JSON.stringify({
+                departmentName: this.selectedDepartment
+              })
+            }
+          )
+
+          const data = await res.json();
+          this.loading = false;
+          if (data.message === "error") {
+            this.noDataFound = true;
+            this.loading = false;
+            return;
+          }
+          
+          alert(`Feedback Summaries successfully sent to ${this.selectedDepartment} Department!`);
+        }
+        catch(e) {
+          console.log("Error in fetching issues. Traceback printed below...");
+          console.log(e);
+          this.loading = false;
+        }
+      
+      }
+      this.disableRouter = false;
     },
     async fetchIssues() {
       const token = localStorage.getItem("authToken");
@@ -142,7 +179,7 @@ export default {
               </div>
             </div>
 
-            <button @click="routeToDepartment" class="action-btn">
+            <button @click="routeToDepartment" class="action-btn" :disabled="disableRouter">
               Route to Department
             </button>
           </div>

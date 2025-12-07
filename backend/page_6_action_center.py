@@ -88,7 +88,15 @@ def generate_feedback_summaries(feedback_data):
     return feedback_dictionary
 
 
-def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
+def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):    
+
+    if os.path.exists("./feedback_summaries.json"):
+        with open("feedback_summaries.json", "r", encoding="utf-8") as f:
+            result = json.load(f)
+        if has_app_context():
+            return jsonify(result)
+        return result
+
     global bart_classifier
     
     # ✅ LAZY IMPORT: Only load these heavy libraries when this function actually runs
@@ -145,7 +153,11 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
             "Intent": top_intent
         })
 
-    feedback_summaries = generate_feedback_summaries(routed_data)
+    if os.path.exists("./feedback_summaries.json"):
+        with open("feedback_summaries.json", "r", encoding="utf-8") as f:
+            feedback_summaries = json.load(f)
+    else:
+        feedback_summaries = generate_feedback_summaries(routed_data)
 
     result = {
         "Department_Distribution": dept_counts,
@@ -156,7 +168,7 @@ def generate_routing_stats(data_path="banking_app_reviews_sentiment.csv"):
     debug("✅ Routing Complete.")
 
     with open("feedback_summaries.json", "w", encoding="utf-8") as f:
-        json.dump(feedback_summaries, f, indent=4, ensure_ascii=False)
+        json.dump(result, f, indent=4, ensure_ascii=False)
     
     if has_app_context():
         return jsonify(result)
